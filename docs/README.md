@@ -1,17 +1,36 @@
 # ReOpen project map
 
-Start with the handoff for the task you are taking over. See [documentation rules](AGENTS.md) for file identity, evidence and parallel development.
+[Documentation workflow](AGENTS.md) · [Repository guide](../README.md) · [Product scope](product/2026-12-24-001-application-recovery.md) · [System design](architecture/2026-12-24-001-system-design.md) · [User problem](intent/2026-12-24-001-restart-friction.md)
 
-## Work queue
+## Read-only discovery milestone
 
-| ID | Plan | Handoff | Verification |
+Deliver one local preview showing which tools were found and why. A real tray-only utility is the key end-to-end check. Snapshots, startup registration, recovery and commands that alter application state remain deferred.
+
+| Order and full plan ID | Deliverable and gate | Write boundary and shared resources | Acceptance and handoff |
 | --- | --- | --- | --- |
-| 2026-12-24-001 | [Project initialization](plans/2026-12-24-001-project-init.md) | [Done](progress/2026-12-24-001-project-init.md) | [SDK check](evidence/2026-12-24-001-project-init-run-01.md) · [Restore check](evidence/2026-12-24-002-project-init-run-02.md) · [Passed](evidence/2026-12-24-003-project-init-run-03.md) |
-| 2026-12-24-002 | [Read-only discovery](plans/2026-12-24-002-application-discovery.md) | [Next handoff](progress/2026-12-24-002-application-discovery.md) | Pending execution |
+| Preparation · [2026-12-24-003-discovery-planning](plans/2026-12-24-003-discovery-planning.md) | Partition the existing milestone after initialization | Coordinator owns the map, plans and initial handoffs | [Planning checks](progress/2026-12-24-003-discovery-planning.md) confirm disjoint scopes |
+| A · [2026-12-24-004-windows-observation](plans/2026-12-24-004-windows-observation.md) | Read-only adapter from the planning commit | Windows/Discovery and Windows.Checks only. Use simulated process access. | [Observation checks](progress/2026-12-24-004-windows-observation.md) cover session scope, races and hidden tools |
+| A · [2026-12-24-005-application-classification](plans/2026-12-24-005-application-classification.md) | Portable decision rules from the planning commit | Core/Discovery/Classification and existing Checks runner. Use deterministic inputs. | [Classification checks](progress/2026-12-24-005-application-classification.md) cover identity, ambiguity and helpers |
+| A · [2026-12-24-006-discovery-preview](plans/2026-12-24-006-discovery-preview.md) | WPF preview from the planning commit | App/Preview and Preview.Checks only. Use a private STA and synthetic rows. | [Presentation checks](progress/2026-12-24-006-discovery-preview.md) cover counts, states and binding |
+| B · [2026-12-24-002-application-discovery](plans/2026-12-24-002-application-discovery.md) | Wire and validate all three reviewed outputs on a combined baseline | App composition, integration checks and shared verification. Reserve one controlled interactive desktop. | [Milestone checks](progress/2026-12-24-002-application-discovery.md) include a real tray comparison |
 
-## Design and context
+Start up to three Wave A sessions from the same committed planning revision. The local main baseline `f628a4d` alone lacks these assignments. Before dispatch verify the exact base, branch availability, sibling directory and toolchain. Each plan owns only its progress and new evidence alongside the listed implementation paths. The coordinator updates this map at integration.
 
-- [Why users lose tools after a reboot](intent/2026-12-24-001-restart-friction.md)
-- [First release decisions and success measures](product/2026-12-24-001-application-recovery.md)
-- [Components, data flow and failure handling](architecture/2026-12-24-001-system-design.md)
-- [Repository entry point](../README.md)
+## Handoff boundaries
+
+- Keep [IProcessSource and ProcessObservation](../src/ReOpen.Core/Discovery/IProcessSource.cs) unchanged in Wave A. These already carry PID, nullable image path and nullable parent PID. A null path is allowed. Process IDs are temporary and a hidden window is never a reason to discard an application.
+- Windows owns provenance. A detailed sample reports complete, partial or failed, plus rows. Unverified owners and services never cross the live boundary. Optional facts include a corroborated direct launch entry, verified helper, installer or updater role, shared host and elevation. Missing evidence stays unknown. Classification owns equivalent portable meanings and defensively rejects service facts in synthetic or alternate inputs. Wave B maps these types explicitly. No Wave A project imports another branch's new types.
+- Core owns identity and reasons. A verified direct application without conflicting signals can be **Eligible** for review as a recovery candidate. Known helpers, services and installers are **Excluded**. Uncertain, elevated or ambiguous targets need **Review**. A candidate never grants launch permission.
+- The view consumes a label, nullable local path hint, decision, user-readable reason and instance count. Use distinct idle, loading, populated, empty, partial and error states. Summary counts use grouped rows. Wave B translates reasons and binds refresh. No production fixture data.
+- Common examples: a verified tray tool hidden from the taskbar, two portable tools with the same name at different paths, a repeated browser executable with a distinct helper, a service, an updater, a shared interpreter and an unreadable path. Each branch keeps its own minimal fixtures. A real tool without sufficient evidence must remain visible for review.
+
+## Execution and review
+
+1. Follow [Git ownership](../AGENTS.md) and [documentation rules](AGENTS.md). Establish a clean baseline with `.\eng\verify.ps1`. Keep build output, CLI home and package caches private to the worktree. Use the offline configuration and a .NET 10 SDK. No new feeds, ports or databases are needed.
+2. Record the tested commit or base plus working-tree revision, commands, test IDs, expected and actual counts, limits and next action. Create dated evidence with a plan-specific slug. Check the date's evidence numbers across active branches, reserve distinct numbers with the coordinator, and recheck before integration. Link reports from the owning progress file. Do not publish real names, paths, PIDs, titles or command lines.
+3. Report implementation, verification, independent review and integration separately. Retain each local worktree. The coordinator reviews the exact heads, reruns their checks and reconciles evidence numbers. Suggested review order is observation, classification, preview.
+4. Release Wave B only from a verified commit containing all three reviewed outputs after authorized integration. Record the exact revisions. If a head changes, repeat affected checks. No individual Wave A branch is a valid substitute. No merges or pushes are implied by this schedule.
+
+## Completed foundation
+
+[2026-12-24-001-project-init](plans/2026-12-24-001-project-init.md) · [Handoff](progress/2026-12-24-001-project-init.md) · [SDK check](evidence/2026-12-24-001-project-init-run-01.md) · [Restore check](evidence/2026-12-24-002-project-init-run-02.md) · [Passed](evidence/2026-12-24-003-project-init-run-03.md)
