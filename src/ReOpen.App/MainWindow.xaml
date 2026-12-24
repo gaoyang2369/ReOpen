@@ -1,0 +1,10 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        Title="ReOpen" Width="430" Height="215" ResizeMode="NoResize"
+        Background="#F4F7FA" WindowStartupLocation="CenterScreen">
+  <StackPanel Margin="28,24">
+    <TextBlock Text="ReOpen" FontSize="26" FontWeight="SemiBold" Foreground="#142E44" />
+    <TextBlock Text="Development build" Margin="0,12,0,4" Foreground="#006B65" FontWeight="SemiBold" />
+    <TextBlock Text="Application discovery and recovery are not enabled."
+               TextWrapping="Wrap" Foreground="#384F63" FontSize="14" />
+  </StackPanel>
+</Window>

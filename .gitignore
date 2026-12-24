@@ -1,0 +1,21 @@
+# Local build and editor state
+.tools/
+.artifacts/
+**/bin/
+**/obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+TestResults/
+*.binlog
+*.dmp
+# Private runtime and investigation data
+.local/
+**/snapshots/
+*.log
+.env
+.env.*
+Thumbs.db
+Desktop.ini

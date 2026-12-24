@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ReOpen.Core/ReOpen.Core.csproj" />
+    <Project Path="src/ReOpen.Windows/ReOpen.Windows.csproj" />
+    <Project Path="src/ReOpen.App/ReOpen.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ReOpen.Checks/ReOpen.Checks.csproj" />
+  </Folder>
+</Solution>

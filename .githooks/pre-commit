@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+git diff --cached --check
+if git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR | grep -Ei '(^|/)(\.tools|\.artifacts|\.local|bin|obj|snapshots|TestResults)/|\.(dmp|binlog)$'; then
+    echo "Review staged private data and build output before committing." >&2
+    exit 1
+fi
