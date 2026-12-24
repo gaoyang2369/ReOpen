@@ -34,3 +34,7 @@ Start up to three Wave A sessions from the same committed planning revision. The
 ## Completed foundation
 
 [2026-12-24-001-project-init](plans/2026-12-24-001-project-init.md) · [Handoff](progress/2026-12-24-001-project-init.md) · [SDK check](evidence/2026-12-24-001-project-init-run-01.md) · [Restore check](evidence/2026-12-24-002-project-init-run-02.md) · [Passed](evidence/2026-12-24-003-project-init-run-03.md)
+
+## Independent review
+
+[2026-12-24-007 Wave A review](plans/2026-12-24-007-wave-a-review.md) · [Review status](progress/2026-12-24-007-wave-a-review.md)
