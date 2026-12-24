@@ -1,3 +1,4 @@
+using ReOpen.Checks.Discovery;
 using ReOpen.Core.Discovery;
 
 // Exercise the contract with synthetic observations only.
@@ -12,6 +13,8 @@ if (observations.Count != 3 ||
 }
 
 Console.WriteLine("PASS Discovery contract accepts shared paths, parent IDs and an unknown path.");
+
+ClassificationChecks.Run();
 
 internal sealed class FixtureSource : IProcessSource
 {
