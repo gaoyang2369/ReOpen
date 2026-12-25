@@ -2,9 +2,27 @@
 
 [Documentation workflow](AGENTS.md) · [Repository guide](../README.md) · [Product scope](product/2026-12-24-001-application-recovery.md) · [System design](architecture/2026-12-24-001-system-design.md) · [User problem](intent/2026-12-24-001-restart-friction.md)
 
-## Read-only discovery milestone
+## Snapshot milestone
 
-Deliver one local preview showing which tools were found and why. A real tray-only utility is the key end-to-end check. Snapshots, startup registration, recovery and commands that alter application state remain deferred.
+[Planning and shared contracts](plans/2026-12-25-004-snapshot-planning.md) · [Coordinator handoff](progress/2026-12-25-004-snapshot-planning.md)
+
+Start the four C assignments independently from the same local planning commit. Each owns its named test project, its handoff and new evidence. The coordinator owns this index. Release each later assignment only from a reviewed combined revision containing its listed dependencies.
+
+| Wave and plan | Outcome | Requires | Exclusive implementation scope | Handoff |
+| --- | --- | --- | --- | --- |
+| C · [2026-12-25-005-snapshot-model](plans/2026-12-25-005-snapshot-model.md) | Snapshot model and history policy | Planning only | `src/ReOpen.Core/Snapshots/` | [Snapshot checks](progress/2026-12-25-005-snapshot-model.md) |
+| C · [2026-12-25-006-snapshot-store](plans/2026-12-25-006-snapshot-store.md) | Atomic per-user history storage | Planning only | `src/ReOpen.Windows/SnapshotStorage/` | [SnapshotStore checks](progress/2026-12-25-006-snapshot-store.md) |
+| C · [2026-12-25-007-entry-evidence](plans/2026-12-25-007-entry-evidence.md) | Read-only application entry evidence | Planning only | `src/ReOpen.Windows/Entries/` | [Entry checks](progress/2026-12-25-007-entry-evidence.md) |
+| C · [2026-12-25-008-snapshot-history-view](plans/2026-12-25-008-snapshot-history-view.md) | Snapshot history and controls | Planning only | `src/ReOpen.App/History/` | [History checks](progress/2026-12-25-008-snapshot-history-view.md) |
+| D · [2026-12-25-009-snapshot-recording](plans/2026-12-25-009-snapshot-recording.md) | Recording and restart integration | 005, 006, 008 | `src/ReOpen.App/Recording/`, `src/ReOpen.App/MainWindow.xaml`, `src/ReOpen.App/MainWindow.xaml.cs`, `src/ReOpen.App/DiscoveryMapping.cs`, `eng/verify.ps1` | [Recording checks](progress/2026-12-25-009-snapshot-recording.md) |
+| D · [2026-12-25-010-recovery-comparison](plans/2026-12-25-010-recovery-comparison.md) | Portable recovery comparison | 005 | `src/ReOpen.Core/Recovery/` | [Comparison checks](progress/2026-12-25-010-recovery-comparison.md) |
+| E · [2026-12-25-011-snapshot-comparison-preview](plans/2026-12-25-011-snapshot-comparison-preview.md) | Historical comparison preview | 005, 006, 007, 008, 009, 010 | `src/ReOpen.App/Recording/`, `src/ReOpen.App/History/`, `src/ReOpen.App/MainWindow.xaml`, `src/ReOpen.App/MainWindow.xaml.cs`, `src/ReOpen.App/DiscoveryMapping.cs`, `eng/verify.ps1` | [SnapshotPreview checks](progress/2026-12-25-011-snapshot-comparison-preview.md) |
+
+Review C in numerical order when all are available. A slow entry catalog need not delay recording or pure comparison. Only 009 and then 011 edit the common verification script. Real launches and startup changes remain outside this milestone.
+
+## Completed read-only discovery milestone
+
+The integrated local preview explains which tools were found and why. The controlled comparison covered two tray tools. No automatic recording, launch or startup change is active.
 
 | Order and full plan ID | Deliverable and gate | Write boundary and shared resources | Acceptance and handoff |
 | --- | --- | --- | --- |
