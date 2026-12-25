@@ -37,4 +37,4 @@ Start up to three Wave A sessions from the same committed planning revision. The
 
 ## Independent review
 
-[2026-12-24-007 Wave A review](plans/2026-12-24-007-wave-a-review.md) · [Review status](progress/2026-12-24-007-wave-a-review.md)
+[2026-12-24-007 Wave A review](plans/2026-12-24-007-wave-a-review.md) · [Review status](progress/2026-12-24-007-wave-a-review.md) · [Correction review](evidence/2026-12-25-003-wave-a-correction-review.md) · [Joint recheck](evidence/2026-12-25-004-wave-a-joint-recheck.md)
