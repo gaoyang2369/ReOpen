@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-24-002-application-discovery.md) · [Batch map](../README.md)
 
-**Status:** Done. [Independent review](../evidence/2026-12-25-008-wave-b-independent-review.md) accepted all five checks for the approved scope at `a3dc31f`. Integration is pending.
+**Status:** Done. [Independent review](../evidence/2026-12-25-008-wave-b-independent-review.md) accepted all five checks for the approved scope at `a3dc31f`. Merged in [PR #7](https://github.com/gaoyang2369/ReOpen/pull/7) and [verified on main](../evidence/2026-12-25-009-wave-b-main-regression.md).
 
 - Branch: `plan/2026-12-24-002-application-discovery`. Worktree: `../ReOpen-002`.
 - Required handoffs: [observation](2026-12-24-004-windows-observation.md), [classification](2026-12-24-005-application-classification.md) and [preview](2026-12-24-006-discovery-preview.md).
@@ -22,6 +22,6 @@
 
 - [MainWindow](../../src/ReOpen.App/MainWindow.xaml.cs) starts idle and samples off the dispatcher on demand. [Mapping](../../src/ReOpen.App/DiscoveryMapping.cs) preserves unknown facts and Core grouping. The default Windows source has no image resolver. A whole sample can require Review.
 - On 2026-12-25 the user limited T05 to the two matched tray tools after the first comparison missed one of three by label. The third remains unverified. No wider discovery claim follows from the repeat.
-- Keep this worktree, its local commit, both reports and the [offline checks](../../tests/ReOpen.Discovery.Checks/Program.cs). No live inventory is retained.
+- Preserve both evidence reports and the [offline checks](../../tests/ReOpen.Discovery.Checks/Program.cs). No live inventory is retained.
 
-**Next action.** Await integration authorization and repeat [verification](../../eng/verify.ps1) on the actual merged revision. The third tool remains unverified. Neither matched tool was classified as eligible.
+**Next action.** Keep review-only applications visible without inferring launch authority. The third tool remains unverified. Neither matched tool was classified as eligible.
