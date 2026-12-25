@@ -10,12 +10,12 @@
 | T02 | Passed | [Parallel ownership and gates](../evidence/2026-12-25-010-snapshot-planning-checks.md) |
 | T03 | Passed | [Verification and scope](../evidence/2026-12-25-010-snapshot-planning-checks.md) |
 
-## Current handoff · 2026-12-25
+## Current handoff · 2026-12-26
 
-Wave D is on main at `eed997edbb38dc598c7699299e6c8253eeeacb7c`. [Wave E review](2026-12-25-018-wave-e-review.md) is local on `plan/2026-12-25-018-wave-e-review` in `../ReOpen-review-E-018`. See [independent checks](../evidence/2026-12-25-030-wave-e-independent-review.md) and [joint regression](../evidence/2026-12-25-031-wave-e-joint-regression.md). Source evidence 028 and 029 remains on the respective implementation branches.
+Wave D remains on local and remote main at `eed997edbb38dc598c7699299e6c8253eeeacb7c`. [Wave E review](2026-12-25-018-wave-e-review.md) passed [round 1](../evidence/2026-12-26-002-wave-e-recheck-01.md) on `plan/2026-12-25-018-wave-e-review` in `../ReOpen-review-E-018`. Original evidence remains on the implementation branches.
 
-- [011 preview](2026-12-25-011-snapshot-comparison-preview.md) at `7bf17dd` passed. Eligible first after authorization.
-- [016 manual service](2026-12-25-016-manual-reopen.md) at `a40ad79` needs round 1 for withdrawn proof during the last scan. Reserve evidence 032 if free on this date. Re-run the original probe on the new head, review the delta, and repeat joint checks.
-- Follow with updated 018 records. [017](2026-12-25-017-reopen-flow.md) waits for a verified integrated commit. Run ManualReopen explicitly. The real proof provider and controlled two-tool demonstration remain pending.
+- [011 preview](2026-12-25-011-snapshot-comparison-preview.md) at `7bf17dd` passed unchanged. Integrate first when authorized.
+- [016 manual service](2026-12-25-016-manual-reopen.md) at `a2118d1` passed. The final observation finding is closed. Callers must supply fresh independent proof.
+- Follow with 018 records. Rerun the common verifier, standalone ManualReopen and joint checks on the actual integrated commit before [017](2026-12-25-017-reopen-flow.md). Keep real launch tests separate. 017 still needs an independent proof source and controlled demonstration.
 
-Initial review only. No push, PR, integration or cleanup. Retain source worktrees and the local ReOpen-Wave-E-Review-Kit.
+Review only. No publication, integration or cleanup. Retain the worktrees and local ReOpen-Wave-E-Recheck-01-Kit. Check for drift before integration.
