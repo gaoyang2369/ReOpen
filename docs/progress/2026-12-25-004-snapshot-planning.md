@@ -12,10 +12,10 @@
 
 ## Current handoff · 2026-12-25
 
-[Wave C integrated](2026-12-25-013-wave-c-integration.md). Target main `05dfc08f4bf7ba382df2ec62c5ea6e546ab78863` is unchanged. Wave D initial review is local on `plan/2026-12-25-014-wave-d-review` in `../ReOpen-review-D-014`. See [014 progress](2026-12-25-014-wave-d-review.md), [heads and source evidence](../evidence/2026-12-25-023-wave-d-independent-review.md) and [regression](../evidence/2026-12-25-024-wave-d-joint-regression.md). The implementation progress and evidence live on the source branches until integration.
+[Wave C integrated](2026-12-25-013-wave-c-integration.md). Local and remote main remained at `05dfc08f4bf7ba382df2ec62c5ea6e546ab78863`. [Wave D review](2026-12-25-014-wave-d-review.md) passed [round 1](../evidence/2026-12-25-026-wave-d-recheck-01.md) on `plan/2026-12-25-014-wave-d-review` in `../ReOpen-review-D-014`. Implementation evidence is still on the respective branches.
 
-- [010 recovery comparison](2026-12-25-010-recovery-comparison.md) at `3695d9e` passed. Eligible first when authorized.
-- [009 snapshot recording](2026-12-25-009-snapshot-recording.md) at `0830934` needs round 1 in its original worktree. A valid empty primary can hide retained backup data from clear. Add confirmed, revision-bound clear and regression tests. Reserve evidence 025 if free on this date. Replay the failure and review the new delta before joint verification.
-- [011 preview](2026-12-25-011-snapshot-comparison-preview.md) waits for 007 and both D plans on a verified integrated revision. Include Entry and Comparison checks explicitly until wired into the verifier.
+- [010 recovery comparison](2026-12-25-010-recovery-comparison.md) at `3695d9e` passed unchanged. Integrate first when authorized.
+- [009 snapshot recording](2026-12-25-009-snapshot-recording.md) at `c295625` passed. The retained backup finding is closed. No further remediation requested.
+- Follow with 014 records. Repeat combined checks against the integrated commit including standalone Entry and Comparison. Keep [011 preview](2026-12-25-011-snapshot-comparison-preview.md) queued until that commit contains 007, 009 and 010 and passes.
 
-Review only. No push, PR, integration or cleanup. Retain all worktrees. The local ReOpen-Wave-D-Review-Kit reproduces the first review against pinned inputs.
+Review only. No publication, integration or cleanup. Retain the worktrees and local ReOpen-Wave-D-Recheck-01-Kit. Recheck any changed inputs before integration.

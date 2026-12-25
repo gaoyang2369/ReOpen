@@ -10,9 +10,9 @@
 
 [Wave C integration](plans/2026-12-25-013-wave-c-integration.md) · [Main regression](evidence/2026-12-25-020-wave-c-main-regression.md) · [Handoff](progress/2026-12-25-013-wave-c-integration.md)
 
-[Wave D review](plans/2026-12-25-014-wave-d-review.md) · [Review handoff](progress/2026-12-25-014-wave-d-review.md) · [Combined checks](evidence/2026-12-25-024-wave-d-joint-regression.md)
+[Wave D review](plans/2026-12-25-014-wave-d-review.md) · [Review handoff](progress/2026-12-25-014-wave-d-review.md) · [Initial checks](evidence/2026-12-25-024-wave-d-joint-regression.md) · [Round 1 passed](evidence/2026-12-25-026-wave-d-recheck-01.md)
 
-Wave C is on main. 010 passed independent review. 009 needs a clear action for retained history behind an empty primary. Keep 011 queued.
+Wave D passed review in isolated copies. Keep 011 queued until both implementations pass regression together on main.
 
 | Wave and plan | Outcome | Requires | Exclusive implementation scope | Handoff |
 | --- | --- | --- | --- | --- |
