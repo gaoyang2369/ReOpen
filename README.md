@@ -2,7 +2,7 @@
 
 Resume the Windows tools you had running before a restart, including the small utilities that live in the system tray.
 
-**Status.** On Windows 11, use Applications to refresh the current inventory. In History, save a fresh list or opt into 60-second recording while ReOpen stays open. Restart ReOpen to view earlier lists. Recording starts off each time. The app cannot yet show a live comparison, reopen tools or start at sign-in.
+**Status.** On Windows 11, use Applications to refresh the current inventory. In History, save a fresh list or opt into 60-second recording while ReOpen stays open. Restart ReOpen to view earlier lists. Recording starts off each time. Select a saved list and click **Compare now** to check it against a fresh scan. **Show saved** returns to the original list. The app cannot yet reopen tools or start at sign-in.
 
 ## Local verification
 

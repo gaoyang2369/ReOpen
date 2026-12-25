@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-25-016-manual-reopen.md) · [Map](../README.md) · [Wave D regression](../evidence/2026-12-25-027-wave-d-main-regression.md)
 
-**Status:** Done. Round 1 for 018 T04 passed the local suite and common regression. Independent recheck and integration pending.
+**Status:** Done. Round 1 passed independent review and [main regression](../evidence/2026-12-26-003-wave-e-main-regression.md). Integrated via #22.
 
 Started clean at `eed997edbb38dc598c7699299e6c8253eeeacb7c` on `plan/2026-12-25-016-manual-reopen` in `../ReOpen-016-manual-reopen`. Own only the two ManualReopen directories, the standalone suite and these records.
 
@@ -25,4 +25,4 @@ Started clean at `eed997edbb38dc598c7699299e6c8253eeeacb7c` on `plan/2026-12-25-
 4. Show the [batch](../../src/ReOpen.Core/ManualReopen/ReopenBatch.cs) generation, Ready identities, resolved paths and image fingerprints for one approval. Pass just the approved keys to that batch's `ConfirmAndRun`. Both preparation and execution tokens can stop pending items. Consume an empty confirmation or invalidate on dismissal. Repeated calls report AlreadyUsed. A different attempt requires a new preview and user action.
 5. Keep all rows visible. Present, Excluded, Uncertain, UnsafeTarget and NotSelected are holds. Stale, Changed and Cancelled suppress pending requests. Failed reports an inspection or request failure. Unconfirmed means the request was accepted without subsequent positive presence. Observed means a fresh sample found that identity. It cannot establish which process started or whether a tray action works. See the [consumer check](../../tests/ReOpen.ManualReopen.Checks/ConsumerChecks.cs) and [fixture composition](../../tests/ReOpen.ManualReopen.Checks/Fixture.cs).
 
-**Next action.** Retain this branch for independent review alongside 011. The App, verifier and solution are unchanged. Composition and controlled live acceptance remain with 017 after authorization and integration.
+**Next action.** 017 owns App composition, live proof lookup, verifier coverage and controlled acceptance.
