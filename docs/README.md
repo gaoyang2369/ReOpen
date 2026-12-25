@@ -6,7 +6,7 @@
 
 [Planning and shared contracts](plans/2026-12-25-004-snapshot-planning.md) · [Coordinator handoff](progress/2026-12-25-004-snapshot-planning.md)
 
-[Wave C review](plans/2026-12-25-012-wave-c-review.md) · [Review handoff](progress/2026-12-25-012-wave-c-review.md) · 005 needs correction before downstream work.
+[Wave C review](plans/2026-12-25-012-wave-c-review.md) · [Review handoff](progress/2026-12-25-012-wave-c-review.md) · [Round 1 passed](evidence/2026-12-25-019-wave-c-recheck-01.md) · Awaiting integration authorization.
 
 The four C assignments share one local planning commit. Each owns its named test project, its handoff and new evidence. The coordinator owns this index. Release each later assignment only from a reviewed combined revision containing its listed dependencies.
 
