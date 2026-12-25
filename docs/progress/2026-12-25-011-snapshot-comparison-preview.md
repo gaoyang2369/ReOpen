@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-25-011-snapshot-comparison-preview.md) · [Shared agreement](../plans/2026-12-25-004-snapshot-planning.md) · [Map](../README.md)
 
-**Status:** Done. Local Wave E work on `plan/2026-12-25-011-snapshot-comparison-preview` in `../ReOpen-011-snapshot-comparison-preview`.
+**Status:** Done. Integrated via #21. See [main regression](../evidence/2026-12-26-003-wave-e-main-regression.md).
 
 Clean starting main and linked HEAD `eed997edbb38dc598c7699299e6c8253eeeacb7c`. Verified ancestry against [Wave C](../evidence/2026-12-25-020-wave-c-main-regression.md) and [Wave D](../evidence/2026-12-25-027-wave-d-main-regression.md) before implementation.
 
@@ -32,4 +32,4 @@ Select a list in History and use Compare now. Show saved restores the historical
 
 The host rechecks storage revision, source status, selection key and view version before displaying results. A new sample clears the old comparison. A changed revision stops recording. The result is a point-in-time preview. No file watcher, persistent comparison, real target verifier, launch control or automatic recovery. Production shortcuts cannot supply proof or establish file loss. Only synthetic checks inject those assessments. No live desktop validation. The earlier unmatched label remains unverified.
 
-**Next action.** Retain the worktree and submit the exact local head for independent coordinator review. Integration and publication remain pending.
+**Next action.** 017 can consume the preview. Keep simulation separate from launch permission.

@@ -12,10 +12,6 @@
 
 ## Current handoff · 2026-12-26
 
-Wave D remains on local and remote main at `eed997edbb38dc598c7699299e6c8253eeeacb7c`. [Wave E review](2026-12-25-018-wave-e-review.md) passed [round 1](../evidence/2026-12-26-002-wave-e-recheck-01.md) on `plan/2026-12-25-018-wave-e-review` in `../ReOpen-review-E-018`. Original evidence remains on the implementation branches.
+Wave E passed on main at `18eeb9d29c1a05f9b4f07380b1bf66dcff43cc2b` after [011](2026-12-25-011-snapshot-comparison-preview.md) (#21), [016](2026-12-25-016-manual-reopen.md) (#22) and [018](2026-12-25-018-wave-e-review.md) (#23). [Round 1](../evidence/2026-12-26-002-wave-e-recheck-01.md) remains closed. See [integration](2026-12-26-001-wave-e-integration.md) and [main regression](../evidence/2026-12-26-003-wave-e-main-regression.md). Replay from Git and the private ReOpen-Wave-E-20261226 archive without the original worktrees.
 
-- [011 preview](2026-12-25-011-snapshot-comparison-preview.md) at `7bf17dd` passed unchanged. Integrate first when authorized.
-- [016 manual service](2026-12-25-016-manual-reopen.md) at `a2118d1` passed. The final observation finding is closed. Callers must supply fresh independent proof.
-- Follow with 018 records. Rerun the common verifier, standalone ManualReopen and joint checks on the actual integrated commit before [017](2026-12-25-017-reopen-flow.md). Keep real launch tests separate. 017 still needs an independent proof source and controlled demonstration.
-
-Review only. No publication, integration or cleanup. Retain the worktrees and local ReOpen-Wave-E-Recheck-01-Kit. Check for drift before integration.
+[017](2026-12-25-017-reopen-flow.md) is the only Wave F session. Start from the verified documentation merge supplied at dispatch. Connect confirmation and fresh proof, publish a local test folder and demonstrate actual recovery separately. Keep unknown tools on hold. No live launch, automatic recovery or release in Wave E.

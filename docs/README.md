@@ -16,7 +16,9 @@
 
 [Wave E review](plans/2026-12-25-018-wave-e-review.md) · [Review handoff](progress/2026-12-25-018-wave-e-review.md) · [Initial regression](evidence/2026-12-25-031-wave-e-joint-regression.md) · [Round 1 passed](evidence/2026-12-26-002-wave-e-recheck-01.md)
 
-Wave E passed independent review and isolated regression. Keep 017 queued until 011 and 016 pass together on main.
+[Wave E integration](plans/2026-12-26-001-wave-e-integration.md) · [Main regression](evidence/2026-12-26-003-wave-e-main-regression.md) · [Handoff](progress/2026-12-26-001-wave-e-integration.md)
+
+Wave E passed on main. Wave F has one ready plan, 017.
 
 | Wave and plan | Outcome | Requires | Exclusive implementation scope | Handoff |
 | --- | --- | --- | --- | --- |
@@ -30,7 +32,7 @@ Wave E passed independent review and isolated regression. Keep 017 queued until 
 | E · [2026-12-25-016-manual-reopen](plans/2026-12-25-016-manual-reopen.md) | One-shot request service | Verified D | Core and Windows ManualReopen directories and own tests | [Service checks](progress/2026-12-25-016-manual-reopen.md) |
 | F · [2026-12-25-017-reopen-flow](plans/2026-12-25-017-reopen-flow.md) | Confirm and reopen missing tools | Verified 011 and 016 | App, flow tests, verifier and usage docs | [Recovery checks](progress/2026-12-25-017-reopen-flow.md) |
 
-011 owns the shared verifier in E. 016 stays disconnected and has a standalone suite. 017 owns composition and controlled acceptance. Defer sign-in and automatic recovery until manual recovery works.
+011 includes the preview checks in the verifier. 016 stays disconnected and has a standalone suite. 017 owns the verifier, composition and controlled acceptance. Defer sign-in and automatic recovery until manual recovery works.
 
 ## Completed read-only discovery milestone
 
