@@ -6,7 +6,9 @@
 
 [Planning and shared contracts](plans/2026-12-25-004-snapshot-planning.md) · [Coordinator handoff](progress/2026-12-25-004-snapshot-planning.md)
 
-Start the four C assignments independently from the same local planning commit. Each owns its named test project, its handoff and new evidence. The coordinator owns this index. Release each later assignment only from a reviewed combined revision containing its listed dependencies.
+[Wave C review](plans/2026-12-25-012-wave-c-review.md) · [Review handoff](progress/2026-12-25-012-wave-c-review.md) · 005 needs correction before downstream work.
+
+The four C assignments share one local planning commit. Each owns its named test project, its handoff and new evidence. The coordinator owns this index. Release each later assignment only from a reviewed combined revision containing its listed dependencies.
 
 | Wave and plan | Outcome | Requires | Exclusive implementation scope | Handoff |
 | --- | --- | --- | --- | --- |

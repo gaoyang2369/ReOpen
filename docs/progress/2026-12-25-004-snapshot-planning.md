@@ -12,6 +12,15 @@
 
 ## Current handoff · 2026-12-25
 
-All four C worktrees were started from `43e39bd`. Keep that common base. Read the [T02 path correction](../evidence/2026-12-25-015-snapshot-path-checks.md) on the coordinator branch in addition to the starting plans. The earlier ownership check missed an ignored directory. Use `src/ReOpen.Core/SnapshotModel/` for 005 and preserve the namespace. The 005 owner updates its own handoff and verifies the committed source. Keep the normal hook enabled. Do not accept 005 until the corrected tree passes the dedicated checks from a clean copy.
+[Wave C first review](2026-12-25-012-wave-c-review.md) · [Independent results](../evidence/2026-12-25-016-wave-c-independent-review.md) · [Joint results](../evidence/2026-12-25-017-wave-c-joint-regression.md)
 
-006 through 008 can proceed independently. No development verdict is recorded here. Release 010 after 005 and 009 after 005, 006 and 008 on reviewed bases. Include the path and retention corrections in those bases. Reserve 011 until all six upstream plans are verified together. The unmatched third tray label and real launch behavior remain open.
+Main and origin/main were verified at `0712a6d`. The four C submissions started at `43e39bd`. The coordinator correction `7ebfb64` resolves the original source assignment. Reviewed local commits only. Nothing was published or merged.
+
+| Plan | Reviewed tip | Disposition |
+| --- | --- | --- |
+| [2026-12-25-005-snapshot-model](2026-12-25-005-snapshot-model.md) | 95aac2f | Hold for future-version preservation. First remediation pending. |
+| [2026-12-25-006-snapshot-store](2026-12-25-006-snapshot-store.md) | 1a31967 | Independently acceptable. Use an explicit verdict adapter in 009. |
+| [2026-12-25-007-entry-evidence](2026-12-25-007-entry-evidence.md) | e597394 | Independently acceptable. No live coverage claim. |
+| [2026-12-25-008-snapshot-history-view](2026-12-25-008-snapshot-history-view.md) | 966337d | Independently acceptable. Host recovery remains with 009. |
+
+The source branches hold their own progress and evidence 011–014. This review branch contains the coordinator records only. Preserve all trees. Repeat T04 against the next 005 tip, then recheck the full combination. 010 needs an accepted 005 base. 009 needs accepted 005, 006 and 008 together. 011 waits for all prerequisites. No downstream development or integration authorization.
