@@ -6,9 +6,11 @@
 
 [Planning and shared contracts](plans/2026-12-25-004-snapshot-planning.md) · [Coordinator handoff](progress/2026-12-25-004-snapshot-planning.md)
 
-[Wave C review](plans/2026-12-25-012-wave-c-review.md) · [Review handoff](progress/2026-12-25-012-wave-c-review.md) · [Round 1 passed](evidence/2026-12-25-019-wave-c-recheck-01.md) · Awaiting integration authorization.
+[Wave C review](plans/2026-12-25-012-wave-c-review.md) · [Review handoff](progress/2026-12-25-012-wave-c-review.md) · [Round 1 passed](evidence/2026-12-25-019-wave-c-recheck-01.md)
 
-The four C assignments share one local planning commit. Each owns its named test project, its handoff and new evidence. The coordinator owns this index. Release each later assignment only from a reviewed combined revision containing its listed dependencies.
+[Wave C integration](plans/2026-12-25-013-wave-c-integration.md) · [Main regression](evidence/2026-12-25-020-wave-c-main-regression.md) · [Handoff](progress/2026-12-25-013-wave-c-integration.md)
+
+Wave C is on main. Start 009 and 010 independently from the same verified main revision. Keep 011 queued until both pass together.
 
 | Wave and plan | Outcome | Requires | Exclusive implementation scope | Handoff |
 | --- | --- | --- | --- | --- |
@@ -20,7 +22,7 @@ The four C assignments share one local planning commit. Each owns its named test
 | D · [2026-12-25-010-recovery-comparison](plans/2026-12-25-010-recovery-comparison.md) | Portable recovery comparison | 005 | `src/ReOpen.Core/Recovery/` | [Comparison checks](progress/2026-12-25-010-recovery-comparison.md) |
 | E · [2026-12-25-011-snapshot-comparison-preview](plans/2026-12-25-011-snapshot-comparison-preview.md) | Historical comparison preview | 005, 006, 007, 008, 009, 010 | `src/ReOpen.App/Recording/`, `src/ReOpen.App/History/`, `src/ReOpen.App/MainWindow.xaml`, `src/ReOpen.App/MainWindow.xaml.cs`, `src/ReOpen.App/DiscoveryMapping.cs`, `eng/verify.ps1` | [SnapshotPreview checks](progress/2026-12-25-011-snapshot-comparison-preview.md) |
 
-Review C in numerical order when all are available. A slow entry catalog need not delay recording or pure comparison. Only 009 and then 011 edit the common verification script. Real launches and startup changes remain outside this milestone.
+Only 009 and later 011 edit the shared verifier. The coordinator owns the index. Real launches and startup changes remain outside this milestone.
 
 ## Completed read-only discovery milestone
 

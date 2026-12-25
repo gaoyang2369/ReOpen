@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-25-007-entry-evidence.md) · [Shared agreement](../plans/2026-12-25-004-snapshot-planning.md) · [Map](../README.md)
 
-**Status:** Done. Independent Wave C work on `plan/2026-12-25-007-entry-evidence` in `../ReOpen-007-entry-evidence`.
+**Status:** Done. Merged in PR #12. Verified on main in the [main regression](../evidence/2026-12-25-020-wave-c-main-regression.md).
 
 The clean planning base and sole upstream are `43e39bd6391480dc20c97419d360cbd1337f4e9a` (004), descended from Wave B main `0712a6d1c5fd150920cb03619da3e8cafc9ef6ff`. No sibling dependencies. Before implementation, offline `.\eng\verify.ps1` passed with SDK 10.0.405, 66 documents, 18 pairs, zero build warnings or errors and all existing synthetic suites. Discovery returned 9 instances in 8 groups (3 eligible, 3 review, 2 excluded).
 
@@ -23,4 +23,4 @@ Inspect `catalog.Diagnostics` separately. It counts links visited, unique target
 
 The [reader](../../src/ReOpen.Windows/Entries/LocalShortcutReader.cs) accepts local hard-disk volume mappings and skips reparse points and offline paths. The [parser](../../src/ReOpen.Windows/Entries/ShellLinkMetadata.cs) requires local fixed-volume LinkInfo with an existing executable. It rejects arguments, unsupported flags or extra blocks, conflicting encodings and disagreeing relative hints. An opaque shell ID list requires a corroborating relative path. This can miss legitimate cross-drive, localized, redirected, packaged and argument-dependent entries. File checks are point-in-time and cannot prevent concurrent replacement. Bounds are 32 roots, 16 levels below a root, 16,384 items overall and 256 KiB per link.
 
-**Next action.** Retain this branch and worktree for coordinator review of the exact head. Rerun the standalone suite alongside repository verification. Leave wiring and combined regression to 011 after integration approval. No live comparison, integration or publication occurred.
+**Next action.** Defer composition to 011. A shortcut remains a hint only.

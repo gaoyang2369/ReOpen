@@ -12,15 +12,10 @@
 
 ## Current handoff · 2026-12-25
 
-[Wave C review](2026-12-25-012-wave-c-review.md) · [Independent results](../evidence/2026-12-25-016-wave-c-independent-review.md) · [Original joint results](../evidence/2026-12-25-017-wave-c-joint-regression.md)
+Wave C merged in PRs #10 through #15. See the [integration handoff](2026-12-25-013-wave-c-integration.md), [main regression](../evidence/2026-12-25-020-wave-c-main-regression.md) and [closed review](2026-12-25-012-wave-c-review.md). The corrected model passed all 32 protection cases. No outstanding review blocker.
 
-Main and origin/main were verified at `0712a6d`. The four C submissions started at `43e39bd`. The coordinator correction `7ebfb64` resolves the original source assignment. Reviewed local commits only. Nothing was published or merged.
+- [009 recording](2026-12-25-009-snapshot-recording.md) owns the host, its adapters and verifier updates. It consumes 005, 006 and 008.
+- [010 comparison](2026-12-25-010-recovery-comparison.md) owns portable comparison and its standalone suite. It consumes 005. Both D assignments can start from the same coordinator-verified main commit in separate worktrees.
+- [011 preview](2026-12-25-011-snapshot-comparison-preview.md) waits for both D plans and 007 together. No real launch, startup registration or live inventory.
 
-| Plan | Reviewed tip | Disposition |
-| --- | --- | --- |
-| [2026-12-25-005-snapshot-model](2026-12-25-005-snapshot-model.md) | 9612d33 | Accepted after one [remediation round](../evidence/2026-12-25-019-wave-c-recheck-01.md). |
-| [2026-12-25-006-snapshot-store](2026-12-25-006-snapshot-store.md) | 1a31967 | Independently acceptable. Use an explicit verdict adapter in 009. |
-| [2026-12-25-007-entry-evidence](2026-12-25-007-entry-evidence.md) | e597394 | Independently acceptable. No live coverage claim. |
-| [2026-12-25-008-snapshot-history-view](2026-12-25-008-snapshot-history-view.md) | 966337d | Independently acceptable. Host recovery remains with 009. |
-
-The implementation branches hold their own evidence 011–014 and 018. The coordinator verified the corrected combination in 019. No open review findings. Keep all trees pending integration approval. Verify the resulting shared commit before dispatch. 010 needs accepted 005. 009 needs 005, 006 and 008 together. 011 waits for all six upstream plans. No publication or downstream work occurred.
+If still free on 2026-12-25, reserve evidence 021 for 009 and 022 for 010. Check all active branches before use and coordinate new numbers for later dates.
