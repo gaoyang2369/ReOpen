@@ -12,9 +12,10 @@
 
 ## Current handoff · 2026-12-25
 
-Wave D merged in PRs #17, #18 and #19. [010](2026-12-25-010-recovery-comparison.md) and [009](2026-12-25-009-snapshot-recording.md) passed on main at `bd4521c`. The [014 review](2026-12-25-014-wave-d-review.md) closed the retained backup issue in one round. See [015](2026-12-25-015-wave-d-integration.md) and [main regression](../evidence/2026-12-25-027-wave-d-main-regression.md). No startup behavior or real launch has shipped.
+Wave D is on main at `eed997edbb38dc598c7699299e6c8253eeeacb7c`. [Wave E review](2026-12-25-018-wave-e-review.md) is local on `plan/2026-12-25-018-wave-e-review` in `../ReOpen-review-E-018`. See [independent checks](../evidence/2026-12-25-030-wave-e-independent-review.md) and [joint regression](../evidence/2026-12-25-031-wave-e-joint-regression.md). Source evidence 028 and 029 remains on the respective implementation branches.
 
-- Start [011](2026-12-25-011-snapshot-comparison-preview.md) and [016](2026-12-25-016-manual-reopen.md) independently from the same coordinator-verified final main. Only 011 edits the shared verifier. Use evidence 028 and 029 respectively if free on this date. Recheck numbering before use.
-- Integrate 011 then 016 after review and authorization. [017](2026-12-25-017-reopen-flow.md) waits for both. Build a user-confirmed manual restore first. Require a controlled two-tool demonstration before claiming success. Keep automatic recovery and sign-in out of this slice.
+- [011 preview](2026-12-25-011-snapshot-comparison-preview.md) at `7bf17dd` passed. Eligible first after authorization.
+- [016 manual service](2026-12-25-016-manual-reopen.md) at `a40ad79` needs round 1 for withdrawn proof during the last scan. Reserve evidence 032 if free on this date. Re-run the original probe on the new head, review the delta, and repeat joint checks.
+- Follow with updated 018 records. [017](2026-12-25-017-reopen-flow.md) waits for a verified integrated commit. Run ManualReopen explicitly. The real proof provider and controlled two-tool demonstration remain pending.
 
-Retain local reproduction assets in ReOpen-Wave-D-20261225. No further development, publication or desktop testing is implied by this handoff.
+Initial review only. No push, PR, integration or cleanup. Retain source worktrees and the local ReOpen-Wave-E-Review-Kit.
