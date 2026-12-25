@@ -9,6 +9,9 @@
   <TabControl>
     <TabItem Header="_History" Padding="14,6">
       <DockPanel>
+        <Button x:Name="ClearEmpty" DockPanel.Dock="Bottom" Visibility="Collapsed"
+                HorizontalAlignment="Left" Margin="14,6" Padding="10,5"
+                Click="ConfirmEmptyClear" Content="_Clear local history and backup…" />
         <Button x:Name="DiscardCorrupt" DockPanel.Dock="Bottom" Visibility="Collapsed"
                 HorizontalAlignment="Left" Margin="14,6" Padding="10,5"
                 Click="ConfirmDiscard" Content="_Delete damaged history and backup…" />

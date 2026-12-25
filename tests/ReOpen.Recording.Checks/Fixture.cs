@@ -156,6 +156,7 @@ internal static partial class Program
         public Button Button(string name) => name switch
         {
             "Refresh" => (Button)window.PreviewView.FindName("RefreshButton"),
+            "ClearEmpty" => window.ClearEmpty,
             "Discard" => window.DiscardCorrupt,
             _ => (Button)View.FindName(name)
         };

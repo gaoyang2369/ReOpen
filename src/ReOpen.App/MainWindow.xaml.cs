@@ -50,7 +50,7 @@ public partial class MainWindow : Window
         HistoryView.RecordingRequested += Toggle;
         HistoryView.SaveRequested += (_, _) => Save();
         HistoryView.RetryRequested += (_, _) => Reload();
-        HistoryView.ClearRequested += (_, _) => Clear(damaged: false);
+        HistoryView.ClearRequested += (_, _) => Clear();
         Reload();
     }
 
@@ -58,6 +58,7 @@ public partial class MainWindow : Window
     {
         if (lifetime.IsCancellationRequested || report is null) return;
         HistoryView.Apply(report.Present(timer != null, notice));
+        ClearEmpty.Visibility = report.CanClearEmpty ? Visibility.Visible : Visibility.Collapsed;
         DiscardCorrupt.Visibility = report.CanDiscard ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -72,7 +73,7 @@ public partial class MainWindow : Window
             return;
         }
         Busy = true;
-        PreviewView.IsEnabled = DiscardCorrupt.IsEnabled = false;
+        PreviewView.IsEnabled = ClearEmpty.IsEnabled = DiscardCorrupt.IsEnabled = false;
         string? notice = null;
         try
         {
@@ -91,7 +92,7 @@ public partial class MainWindow : Window
             Busy = false;
             if (!lifetime.IsCancellationRequested)
             {
-                PreviewView.IsEnabled = DiscardCorrupt.IsEnabled = true;
+                PreviewView.IsEnabled = ClearEmpty.IsEnabled = DiscardCorrupt.IsEnabled = true;
                 Apply(notice);
             }
         }
@@ -188,17 +189,26 @@ public partial class MainWindow : Window
         return await Mutate(next.History, report!.Revision!, token);
     }
 
-    private void ConfirmDiscard(object sender, RoutedEventArgs e) => Clear(damaged: true);
+    private void ConfirmEmptyClear(object sender, RoutedEventArgs e)
+    {
+        if (report?.CanClearEmpty == true)
+            Clear("Permanently delete local history and its backup? The backup may contain saved lists.");
+    }
 
-    private void Clear(bool damaged) => Run(async () =>
+    private void ConfirmDiscard(object sender, RoutedEventArgs e)
+    {
+        if (report?.CanDiscard == true)
+            Clear("Permanently delete damaged history and its backup?");
+    }
+
+    private void Clear(string? prompt = null) => Run(async () =>
     {
         var current = report!;
-        if (damaged)
+        if (prompt != null)
         {
-            if (!current.CanDiscard || !confirm("Permanently delete damaged history and its backup?"))
-                return null;
+            if (!confirm(prompt)) return null;
         }
-        else if (!current.Writable || current.Status == SnapshotStatus.Missing)
+        else if (!current.Writable || current.Status == SnapshotStatus.Missing || current.CanClearEmpty)
             return null;
 
         Stop();

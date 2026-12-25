@@ -42,6 +42,8 @@ internal static partial class Program
             Schedule();
             Restart();
             Clear();
+            EmptyBackup();
+            EmptyClearGuards();
             return 0;
         }
         catch (CheckFailure error)
@@ -143,7 +145,8 @@ internal static partial class Program
             Check(f.Captures == 1 && f.Attempts == 0 && host.Preview.Items.Count == 5, "Read-only refresh");
             f.Next = () => Partial;
             host.Click("Save");
-            Check(f.Captures == 2 && f.History.Partial != null, "Fresh save");
+            Check(f.Captures == 2 && f.History.Partial != null && host.Button("Clear").IsEnabled &&
+                  host.Button("ClearEmpty").Visibility == Visibility.Collapsed, "Fresh save");
             host.Click("Record");
             f.Clock.Advance(59);
             Check(f.Captures == 2, "Early tick");
@@ -292,7 +295,8 @@ internal static partial class Program
                   f.History.Latest is { Entries.Length: 0, OmittedCount: 0 }, "Confirmed empty");
         }
         using (var d = f.Open())
-            Check(d.Lists.SelectedItem is HistoryGeneration { Kind: GenerationKind.Current, Rows.Count: 0 },
+            Check(d.Lists.SelectedItem is HistoryGeneration { Kind: GenerationKind.Current, Rows.Count: 0 } &&
+                  d.Button("Clear").IsEnabled && d.Button("ClearEmpty").Visibility == Visibility.Collapsed,
                 "Reopened deliberate empty");
         File.Delete(f.Active);
         using (var recovery = f.Open())
@@ -369,6 +373,91 @@ internal static partial class Program
         }
         CheckMissing(f);
         Console.WriteLine($"PASS T04 {f.Writes}/{f.Attempts} writes, {f.Deleted}/{f.Clears} clears, two Missing reopens.");
+    }
+
+    private static void EmptyBackup()
+    {
+        using var f = new Fixture();
+        using (var seed = f.Open()) seed.Click("Save");
+        var files = new HistoryFiles(Path.GetDirectoryName(f.Active)!);
+        var revision = files.Read().Revision!;
+        Check(files.Commit(Blank, revision) == SnapshotStatus.Committed, "Zero-generation primary");
+        var backup = File.ReadAllBytes(f.Backup);
+        Check(SnapshotCodec.Decode(backup).History?.Latest?.Entries.Length == 3, "Populated backup");
+
+        using (var host = f.Open())
+        {
+            Check(f.Last.Status == SnapshotStatus.Loaded && f.Last.Revision != null && host.Lists.Items.Count == 0 &&
+                  !host.Button("Clear").IsEnabled && host.Button("Discard").Visibility == Visibility.Collapsed,
+                "Loaded zero generations");
+            Check(host.Button("ClearEmpty") is { Visibility: Visibility.Visible, IsEnabled: true },
+                "No confirmed clear for retained backup");
+            host.Click("ClearEmpty");
+            Check(f.Prompts == 1 && f.Clears == 0 && File.ReadAllBytes(f.Active).SequenceEqual(Blank) &&
+                  File.ReadAllBytes(f.Backup).SequenceEqual(backup), "Declined empty history clear");
+
+            var displayed = f.Last.Revision;
+            Check(files.Commit(Blank, displayed!) == SnapshotStatus.Committed, "Concurrent replacement");
+            f.Consent = true;
+            host.Click("ClearEmpty");
+            Check(f.Prompts == 2 && f.Expected == displayed && f.Result == SnapshotStatus.Conflict &&
+                  f.Last.Revision != displayed && f.Deleted == 0 && host.Status.Contains("changed"),
+                "Stale empty history clear");
+            displayed = f.Last.Revision;
+            host.Click("ClearEmpty");
+            Check(f.Prompts == 3 && f.Expected == displayed && f.Deleted == 1 &&
+                  host.Button("ClearEmpty").Visibility == Visibility.Collapsed, "Renewed confirmation");
+        }
+        CheckMissing(f);
+
+        // Clear the original pair with a populated backup, then a recovered empty history.
+        File.WriteAllBytes(f.Active, Blank);
+        File.WriteAllBytes(f.Backup, backup);
+        using (var loaded = f.Open()) loaded.Click("ClearEmpty");
+        CheckMissing(f);
+        File.WriteAllBytes(f.Active, [0]);
+        File.WriteAllBytes(f.Backup, Blank);
+        using (var recovered = f.Open())
+        {
+            Check(f.Last.Status == SnapshotStatus.Recovered && recovered.Lists.Items.Count == 0 &&
+                  recovered.Button("ClearEmpty").Visibility == Visibility.Visible &&
+                  recovered.Button("Discard").Visibility == Visibility.Collapsed, "Recovered empty history");
+            recovered.Click("ClearEmpty");
+        }
+        CheckMissing(f);
+        Check(f.Captures == 1 && f.Attempts == 1 && f.Writes == 1 && f.Prompts == 5 &&
+              f.Clears == 4 && f.Deleted == 3, "Unexpected capture, save or clear");
+        Console.WriteLine("PASS T04 zero generations: one seed, no resampling, 3/4 clears, three Missing reopens.");
+    }
+
+    private static void EmptyClearGuards()
+    {
+        using var f = new Fixture { Consent = true };
+        foreach (var status in new[] { SnapshotStatus.Missing, SnapshotStatus.Loaded, SnapshotStatus.Recovered,
+                     SnapshotStatus.Unsupported, SnapshotStatus.Unavailable, SnapshotStatus.Corrupt })
+        {
+            f.Override = new(status, Bytes: Blank, Revision: status is SnapshotStatus.Loaded or
+                SnapshotStatus.Recovered ? null : "fixture");
+            using var host = f.Open();
+            Check(host.Button("ClearEmpty").Visibility == Visibility.Collapsed, "Unexpected clear entry");
+            host.Click("ClearEmpty");
+        }
+        Check(f.Clears == 0 && f.Prompts == 0, "Empty clear guard bypass");
+
+        f.Override = null;
+        f.Next = () => Empty;
+        using (var saved = f.Open())
+        {
+            saved.Click("Save");
+            Check(f.Prompts == 1 && f.Writes == 1 && saved.Lists.Items.Count == 1 &&
+                  saved.Button("ClearEmpty").Visibility == Visibility.Collapsed, "Saved empty generation");
+            saved.Click("Clear");
+            Check(f.Clears == 0, "Inline confirmation bypass");
+            saved.Click("Confirm");
+            Check(f.Prompts == 1 && f.Deleted == 1 && f.Captures == 1, "Saved empty list clear");
+        }
+        CheckMissing(f);
+        Console.WriteLine("PASS T04 six guarded states and one confirmed empty list cleared inline.");
     }
 
     private static void CheckMissing(Fixture f)

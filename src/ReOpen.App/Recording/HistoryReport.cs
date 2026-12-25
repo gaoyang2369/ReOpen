@@ -20,6 +20,9 @@ internal sealed record HistoryReport(SnapshotStatus Status, string? Revision, Sn
     internal bool Writable => !string.IsNullOrWhiteSpace(Revision) &&
         Status is SnapshotStatus.Missing or SnapshotStatus.Loaded or SnapshotStatus.Recovered;
 
+    internal bool CanClearEmpty => Writable && Status is (SnapshotStatus.Loaded or SnapshotStatus.Recovered)
+        && History.Latest is null && History.Partial is null;
+
     internal bool CanDiscard => Status == SnapshotStatus.Corrupt && !string.IsNullOrWhiteSpace(Revision);
 
     internal HistoryState Present(bool recording, string? notice)
