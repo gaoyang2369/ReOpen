@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/ReOpen.Windows/ReOpen.Windows.csproj" />
+    <Compile Include="../ReOpen.SnapshotStore.Checks/TestLinks.cs" Link="TestLinks.cs" />
+  </ItemGroup>
+</Project>
