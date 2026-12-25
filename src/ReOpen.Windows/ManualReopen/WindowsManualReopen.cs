@@ -45,7 +45,7 @@ public static class WindowsManualReopen
                 var hash = Convert.ToHexString(SHA256.HashData(stream));
                 token.ThrowIfCancellationRequested();
                 var file = new CheckedFile(path, hash, revision, lookup(path));
-                return new Lease(stream, file, request);
+                return new Lease(stream, file, lookup, request);
             }
         }
         catch (BadImageFormatException) { }
@@ -83,10 +83,12 @@ public static class WindowsManualReopen
         });
     }
 
-    private sealed class Lease(FileStream stream, CheckedFile file, Func<ProcessStartInfo, bool> request)
-        : IReopenTarget
+    private sealed class Lease(FileStream stream, CheckedFile file, Func<string, ApplicationProof?> lookup,
+        Func<ProcessStartInfo, bool> request) : IReopenTarget
     {
         public CheckedFile File => file;
+
+        public ApplicationProof? ReadCurrentProof() => lookup(file.ResolvedPath);
 
         public bool RequestStart(CancellationToken cancellation)
         {

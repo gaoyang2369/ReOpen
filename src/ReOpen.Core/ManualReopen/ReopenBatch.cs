@@ -22,6 +22,9 @@ public sealed record CheckedFile(string ResolvedPath, string Sha256, string Revi
 public interface IReopenTarget : IDisposable
 {
     CheckedFile File { get; }
+
+    // Query the independent source again for this open file, never the inspection snapshot.
+    ApplicationProof? ReadCurrentProof();
     bool RequestStart(CancellationToken cancellation);
 }
 

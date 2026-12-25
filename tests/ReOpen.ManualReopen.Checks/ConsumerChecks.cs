@@ -6,8 +6,82 @@ using static ReOpen.Core.ManualReopen.ReopenStatus;
 
 internal static partial class Program
 {
+    private static void FinalProof()
+    {
+        var failures = new List<string>();
+        void DuringObservation(string name, Func<ApplicationProof, ApplicationProof?> update, ReopenStatus expected)
+        {
+            using var f = new Fixture();
+            var path = f.Add("tray");
+            f.Select(path);
+            int scans = 0;
+            f.Observe = () =>
+            {
+                // Only the independent record changes during the last preflight sample.
+                if (++scans == 2)
+                {
+                    if (update(f.Proofs[path]) is { } proof) f.Proofs[path] = proof;
+                    else f.Proofs.Remove(path);
+                }
+                return Empty;
+            };
+
+            var batch = f.Prepare(path);
+            Check(batch.Items.Single().Status == Ready, "Final proof preview");
+            var result = batch.ConfirmAndRun([path]).Single();
+            Check(batch.ConfirmAndRun([path]).Single().Status == AlreadyUsed, "Replayed final proof");
+            if (scans < 2 || result.Status != expected || f.Requests.Count != (expected == Changed ? 0 : 1))
+                failures.Add($"{name} requests={f.Requests.Count} result={result.Status}");
+        }
+
+        DuringObservation("missing", _ => null, Changed);
+        DuringObservation("elevated", p => p with { IsElevated = true }, Changed);
+        DuringObservation("helper", p => p with { Role = ApplicationRole.Helper }, Changed);
+        DuringObservation("digest", p => p with { Sha256 = new string('0', 64) }, Changed);
+        DuringObservation("unchanged", p => p with { }, Unconfirmed);
+        Check(failures.Count == 0, "Final proof regression: " + string.Join(", ", failures));
+
+        static void DuringLookup(Action<Fixture, string, CancellationTokenSource> change, ReopenStatus first)
+        {
+            using var f = new Fixture();
+            using var stop = new CancellationTokenSource();
+            var a = f.Add("a");
+            var b = f.Add("b");
+            f.Select(a, b);
+            int scans = 0;
+            f.Observe = () =>
+            {
+                if (++scans == 2)
+                {
+                    f.OnLookup = () =>
+                    {
+                        f.OnLookup = null;
+                        change(f, a, stop);
+                    };
+                }
+                return Empty;
+            };
+
+            var batch = f.Prepare(a, b);
+            var results = batch.ConfirmAndRun([a, b], stop.Token);
+            bool stopped = first is Cancelled or Stale;
+            Check(results.Select(i => i.Status).SequenceEqual([first, stopped ? first : Unconfirmed]) &&
+                batch.ConfirmAndRun([a, b]).All(i => i.Status == AlreadyUsed) &&
+                (stopped ? f.Requests.Count == 0 : f.Requests.Single().FileName == b),
+                $"Final lookup isolation: {first}");
+        }
+
+        DuringLookup((f, a, _) => f.Proofs.Remove(a), Changed);
+        DuringLookup((f, a, _) => f.Proofs[a] = f.Proofs[a] with { Role = ApplicationRole.Helper }, Changed);
+        DuringLookup((_, _, _) => throw new IOException(), Failed);
+        DuringLookup((_, _, stop) => stop.Cancel(), Cancelled);
+        DuringLookup((f, _, _) => f.Service.Invalidate(), Stale);
+        Console.WriteLine("PASS T03 final proof: four changes held, one unchanged request, five two-item controls.");
+    }
+
     private static void Races()
     {
+        FinalProof();
         using var f = new Fixture();
         var a = f.Add("a");
         var b = f.Add("b");

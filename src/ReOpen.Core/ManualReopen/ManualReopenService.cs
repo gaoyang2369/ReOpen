@@ -81,6 +81,11 @@ public sealed class ManualReopenService(
                     if (!IsCurrent()) return Stale;
                     if (token.IsCancellationRequested) return Cancelled;
                     if (Hold(row) is { } reason) return reason;
+                    // The open handle protects the image, but the proof can change during observation.
+                    var proof = target.ReadCurrentProof();
+                    if (!IsCurrent()) return Stale;
+                    if (token.IsCancellationRequested) return Cancelled;
+                    if (proof is null || proof != item.Target.Proof) return Changed;
                     requested = target.RequestStart(token);
                 }
 

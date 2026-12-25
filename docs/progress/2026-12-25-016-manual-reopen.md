@@ -2,16 +2,20 @@
 
 [Plan](../plans/2026-12-25-016-manual-reopen.md) · [Map](../README.md) · [Wave D regression](../evidence/2026-12-25-027-wave-d-main-regression.md)
 
-**Status:** Done. Standalone checks and common regression passed locally. Independent review and integration pending.
+**Status:** Done. Round 1 for 018 T04 passed the local suite and common regression. Independent recheck and integration pending.
 
 Started clean at `eed997edbb38dc598c7699299e6c8253eeeacb7c` on `plan/2026-12-25-016-manual-reopen` in `../ReOpen-016-manual-reopen`. Own only the two ManualReopen directories, the standalone suite and these records.
 
 | Test | Status | Evidence | Checkpoint |
 | --- | --- | --- | --- |
-| T01 | Passed | [Run 01](../evidence/2026-12-25-029-manual-reopen-run-01.md) | Explicit choice, absence, independent proof and confirmation required |
-| T02 | Passed | [Run 01](../evidence/2026-12-25-029-manual-reopen-run-01.md) | Local image, revision checks and direct request options |
-| T03 | Passed | [Run 01](../evidence/2026-12-25-029-manual-reopen-run-01.md) | Rechecks, cancellation, isolation and single consumption |
-| T04 | Passed | [Run 01](../evidence/2026-12-25-029-manual-reopen-run-01.md) | Compiling consumer with a synthetic tray app and two portable tools |
+| T01 | Passed | [Correction 1](../evidence/2026-12-26-001-manual-reopen-correction-01.md) | Explicit choice, absence, independent proof and confirmation required |
+| T02 | Passed | [Correction 1](../evidence/2026-12-26-001-manual-reopen-correction-01.md) | Local image, revision checks and direct request options |
+| T03 | Passed | [Correction 1](../evidence/2026-12-26-001-manual-reopen-correction-01.md) | Rechecks, cancellation, isolation and single consumption |
+| T04 | Passed | [Correction 1](../evidence/2026-12-26-001-manual-reopen-correction-01.md) | Compiling consumer with a synthetic tray app and two portable tools |
+
+## Round 1 · 2026-12-26
+
+[Run 01](../evidence/2026-12-25-029-manual-reopen-run-01.md) did not cover withdrawal during observation. Reproduced 018 T04 at `a40ad79` and added permanent T03 coverage. The 016 lease now exposes `ReadCurrentProof()` for the same open image. Supply a live lookup on every call. A missing or unequal proof after the last observation returns Changed. A lookup exception fails only that item. The host factory and confirmation API are unchanged.
 
 ## Consumer contract for 017
 
