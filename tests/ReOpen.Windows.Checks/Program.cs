@@ -7,6 +7,7 @@ CheckScope();
 CheckRaces();
 CheckSignals();
 CheckProjection();
+CheckResolverFailures();
 
 static void Require(bool condition, string check)
 {
@@ -70,9 +71,6 @@ static void CheckRaces()
         "T02 failed");
     retry.FailSnapshot = false;
     Require(source.CaptureDetailed() is { Status: CaptureStatus.Complete, Rows.Count: 1 }, "T02 retry");
-    var denied = new WindowsProcessSource(new FixtureReader(new Fixture(33)), _ => throw new IOException());
-    Require(denied.CaptureDetailed() is { Status: CaptureStatus.Partial, Rows: [
-        { Observation.ImagePath: path, HasDirectEntry: null }] }, "T02 resolver failure preserves path");
     Console.WriteLine("PASS T02 races: 6/9 retained, 1 parent, 1 null path. Empty, partial, failed and retry passed.");
 }
 
@@ -130,4 +128,60 @@ static void CheckProjection()
     Require(reader.Samples == 2 && resolutions == 4 && reader.Handles == 0 &&
         reader.Opened.SequenceEqual([1, 50, 51, 52, 1, 50, 51, 52]), "T04 single pass");
     Console.WriteLine("PASS T04 projection: 3/3 identical, 2 samples for 2 calls, 0 open handles.");
+}
+
+static void CheckResolverFailures()
+{
+    var first = new Fixture(60, Elevated: true, Parent: 61, Created: 20);
+    var sibling = new Fixture(61, Path: @"C:\Fixture\Sibling.exe");
+    var verified = new ObservedProcess(new(first.Id, first.Path, sibling.Id), true, null, null, null, null);
+    var healthy = new ObservedProcess(new(sibling.Id, sibling.Path, null), false, true, null, null, false);
+
+    Exception[] recoverable = [new COMException(), new IOException(), new InvalidDataException()];
+    foreach (var error in recoverable)
+    {
+        var reader = new FixtureReader(first, sibling);
+        bool fail = true;
+        int calls = 0;
+        var source = new WindowsProcessSource(reader, path =>
+        {
+            calls++;
+            if (fail && path == first.Path)
+                throw error;
+            return new(path, HasDirectEntry: true, IsSharedHost: false);
+        });
+
+        var partial = source.CaptureDetailed();
+        Require(partial.Status == CaptureStatus.Partial && partial.Rows.SequenceEqual([verified, healthy]),
+            "T02/T03 preserve verified facts and sibling, clear failed hints");
+        Require(reader.Samples == 1 && calls == 2 && reader.Handles == 0, "T04 partial sample");
+
+        var projected = source.Capture();
+        Require(projected.SequenceEqual(partial.Rows.Select(row => row.Observation)) &&
+            reader.Samples == 2 && calls == 4 && reader.Handles == 0, "T04 partial projection");
+
+        fail = false;
+        var retry = source.CaptureDetailed();
+        var restored = verified with { HasDirectEntry = true, IsSharedHost = false };
+        Require(retry.Status == CaptureStatus.Complete && retry.Rows.SequenceEqual([restored, healthy]) &&
+            reader.Samples == 3 && calls == 6 && reader.Handles == 0, "T02/T04 fresh resolver retry");
+    }
+
+    Exception[] propagate = [new ArgumentException(), new OperationCanceledException(), new InvalidOperationException()];
+    foreach (var error in propagate)
+    {
+        var reader = new FixtureReader(first, sibling);
+        var source = new WindowsProcessSource(reader, _ => throw error);
+        try
+        {
+            source.CaptureDetailed();
+            throw new InvalidOperationException("T03 resolver error was suppressed");
+        }
+        catch (Exception caught) when (ReferenceEquals(caught, error))
+        {
+            Require(reader.Samples == 1 && reader.Handles == 0 && reader.PathReads.SequenceEqual([first.Id]),
+                "T04 stop and dispose on propagation");
+        }
+    }
+    Console.WriteLine("PASS T02-T04 resolver: 3 partial pairs, 3 complete retries, 3 propagated errors, 0 open handles.");
 }

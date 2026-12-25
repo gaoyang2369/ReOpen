@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Principal;
 using ReOpen.Core.Discovery;
@@ -35,6 +36,11 @@ public sealed class WindowsProcessSource : IProcessSource
 
     public WindowsProcessSource() : this(new WindowsProcessReader()) { }
 
+    /// <param name="resolveImage">
+    /// Return null for missing evidence. Report malformed metadata with InvalidDataException.
+    /// Read, COM and data failures make the sample partial. ArgumentException indicates a
+    /// contract violation and propagates, as do cancellation and unexpected programming errors.
+    /// </param>
     public WindowsProcessSource(Func<string, ImageEvidence?> resolveImage)
         : this(new WindowsProcessReader(), resolveImage) { }
 
@@ -119,17 +125,27 @@ public sealed class WindowsProcessSource : IProcessSource
                 return;
             }
 
-            string? path = null;
-            ImageEvidence? evidence = null;
+            string? path;
             try
             {
                 path = process.ReadImagePath();
-                if (path is not null)
-                    evidence = resolveImage?.Invoke(path);
             }
             catch (Exception error) when (IsReadFailure(error))
             {
-                status = CaptureStatus.Partial;
+                path = null;
+            }
+
+            ImageEvidence? evidence = null;
+            if (path is not null && resolveImage is not null)
+            {
+                try
+                {
+                    evidence = resolveImage(path);
+                }
+                catch (Exception error) when (IsReadFailure(error) || error is COMException or InvalidDataException)
+                {
+                    status = CaptureStatus.Partial;
+                }
             }
 
             if (!process.IsRunning)
