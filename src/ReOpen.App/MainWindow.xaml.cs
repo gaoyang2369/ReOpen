@@ -1,46 +1,242 @@
 using System.Runtime.CompilerServices;
 using System.Windows;
+using ReOpen.App.History;
 using ReOpen.App.Preview;
+using ReOpen.App.Recording;
+using ReOpen.Core.Snapshots;
 using ReOpen.Windows.Discovery;
+using ReOpen.Windows.SnapshotStorage;
 
 [assembly: InternalsVisibleTo("ReOpen.Windows.Checks")]
+[assembly: InternalsVisibleTo("ReOpen.Recording.Checks")]
 
 namespace ReOpen.App;
 
 public partial class MainWindow : Window
 {
+    private static readonly TimeSpan Period = TimeSpan.FromSeconds(60);
+    private readonly Guid runId = Guid.NewGuid();
+    private readonly CancellationTokenSource lifetime = new();
     private readonly Func<ProcessCapture> capture;
-    private bool closed;
+    private readonly TimeProvider clock;
+    private readonly IHistoryFiles? files;
+    private readonly Func<string, bool> confirm;
+    private HistoryReport? report;
+    private ITimer? timer;
+    private CancellationTokenSource? recording;
+    internal bool Busy { get; private set; }
 
-    public MainWindow() : this(new WindowsProcessSource().CaptureDetailed) { }
+    public MainWindow() : this(new WindowsProcessSource().CaptureDetailed, new HistoryFiles(), TimeProvider.System) { }
 
-    internal MainWindow(Func<ProcessCapture> capture)
+    // Discovery-only hosts have no storage capability.
+    internal MainWindow(Func<ProcessCapture> capture) : this(capture, null, TimeProvider.System) { }
+
+    internal MainWindow(Func<ProcessCapture> capture, IHistoryFiles? files, TimeProvider clock,
+        Func<string, bool>? confirm = null)
     {
         this.capture = capture;
+        this.files = files;
+        this.clock = clock;
+        this.confirm = confirm ?? (message => MessageBox.Show(this, message, "ReOpen",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes);
         InitializeComponent();
+        if (files is null)
+        {
+            PreviewTab.Content = null;
+            Content = PreviewView;
+            return;
+        }
+
+        HistoryView.RecordingRequested += Toggle;
+        HistoryView.SaveRequested += (_, _) => Save();
+        HistoryView.RetryRequested += (_, _) => Reload();
+        HistoryView.ClearRequested += (_, _) => Clear(damaged: false);
+        Reload();
     }
 
-    private async void Refresh(object? sender, EventArgs e)
+    private void Apply(string? notice)
     {
-        // The view disables refresh before raising this event and stays busy until Apply.
-        PreviewState result;
+        if (lifetime.IsCancellationRequested || report is null) return;
+        HistoryView.Apply(report.Present(timer != null, notice));
+        DiscardCorrupt.Visibility = report.CanDiscard ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // All admission and view changes run on the dispatcher. Drop overlaps instead of
+    // queuing stale ticks or confirmations. Stop remains available during a slow tick.
+    private async void Run(Func<Task<string?>> operation)
+    {
+        if (lifetime.IsCancellationRequested) return;
+        if (Busy)
+        {
+            Apply("Another check is in progress. Try again.");
+            return;
+        }
+        Busy = true;
+        PreviewView.IsEnabled = DiscardCorrupt.IsEnabled = false;
+        string? notice = null;
         try
         {
-            result = await Task.Run(() => DiscoveryMapping.Present(capture()));
+            notice = await operation();
+        }
+        catch (OperationCanceledException)
+        {
+            notice = "Cancelled.";
         }
         catch (Exception)
         {
-            // Cancellation and read errors must allow retry without exposing local details.
-            result = PreviewState.Failed;
+            notice = "Operation failed. Try again.";
+        }
+        finally
+        {
+            Busy = false;
+            if (!lifetime.IsCancellationRequested)
+            {
+                PreviewView.IsEnabled = DiscardCorrupt.IsEnabled = true;
+                Apply(notice);
+            }
+        }
+    }
+
+    private void Reload() => Run(async () =>
+    {
+        HistoryView.Apply(new(HistoryStatus.Loading));
+        await Read();
+        return null;
+    });
+
+    private async Task Read()
+    {
+        try
+        {
+            report = await Task.Run(() => HistoryReport.Read(files!));
+        }
+        catch (Exception)
+        {
+            report = new(SnapshotStatus.Unavailable, null, SnapshotHistory.Empty);
+        }
+        if (!report.Writable || report.Status == SnapshotStatus.Recovered) Stop();
+    }
+
+    private void Toggle(object? sender, bool start)
+    {
+        if (!start)
+        {
+            Stop();
+            Apply("Recording stopped.");
+            return;
+        }
+        if (Busy || report?.Writable != true || timer != null || lifetime.IsCancellationRequested)
+        {
+            Apply("Recording could not start.");
+            return;
+        }
+        if (report.Status == SnapshotStatus.Recovered)
+        {
+            Apply("Save a fresh snapshot before starting recording.");
+            return;
+        }
+        recording = new();
+        var token = recording.Token;
+        timer = clock.CreateTimer(_ => Dispatcher.InvokeAsync(() =>
+        {
+            if (!Busy && !token.IsCancellationRequested) Save(token);
+        }), null, Period, Period);
+        Apply("Checks every 60 seconds while ReOpen is open.");
+    }
+
+    private void Stop()
+    {
+        recording?.Cancel();
+        recording?.Dispose();
+        recording = null;
+        timer?.Dispose();
+        timer = null;
+    }
+
+    private void Refresh(object? sender, EventArgs e) => Run(() => Sample(null, lifetime.Token));
+
+    private void Save(CancellationToken? tick = null) => Run(() =>
+        Sample(tick.HasValue ? SaveIntent.Automatic : SaveIntent.Manual, tick ?? lifetime.Token));
+
+    private async Task<string?> Sample(SaveIntent? intent, CancellationToken token)
+    {
+        if (intent != null && report?.Writable != true) return "History is read-only.";
+        var history = report?.History ?? SnapshotHistory.Empty;
+        RecordingSample sample;
+        try
+        {
+            sample = await Task.Run(() =>
+                RecordingSample.Collect(capture, clock, runId, history, intent, token), token);
+        }
+        catch (Exception) when (!token.IsCancellationRequested)
+        {
+            PreviewView.Apply(PreviewState.Failed);
+            return "Capture failed or was cancelled. Nothing saved.";
         }
 
-        if (!closed)
-            PreviewView.Apply(result);
+        token.ThrowIfCancellationRequested();
+        PreviewView.Apply(sample.Preview);
+        var next = sample.Proposal;
+        if (next is null) return null;
+        if (next.Skip == SkipReason.ConfirmationRequired && confirm("Save a complete list with no applications?"))
+        {
+            token.ThrowIfCancellationRequested();
+            next = history.Propose(runId, sample.Id, sample.Time, CaptureQuality.Complete,
+                SaveIntent.ConfirmedEmpty, sample.Groups);
+        }
+        if (next.Skip is { } reason) return HistoryReport.Explain(reason);
+        return await Mutate(next.History, report!.Revision!, token);
+    }
+
+    private void ConfirmDiscard(object sender, RoutedEventArgs e) => Clear(damaged: true);
+
+    private void Clear(bool damaged) => Run(async () =>
+    {
+        var current = report!;
+        if (damaged)
+        {
+            if (!current.CanDiscard || !confirm("Permanently delete damaged history and its backup?"))
+                return null;
+        }
+        else if (!current.Writable || current.Status == SnapshotStatus.Missing)
+            return null;
+
+        Stop();
+        return await Mutate(null, current.Revision!, lifetime.Token);
+    });
+
+    private async Task<string> Mutate(SnapshotHistory? candidate, string revision, CancellationToken token)
+    {
+        SnapshotStatus status;
+        try
+        {
+            status = await Task.Run(() =>
+            {
+                var bytes = candidate == null ? null : SnapshotCodec.Encode(candidate);
+                token.ThrowIfCancellationRequested();
+                return bytes == null ? files!.Clear(revision) : files!.Commit(bytes, revision);
+            }, token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+        catch (Exception) { status = SnapshotStatus.Unavailable; }
+
+        // Even a failed replace or clear may advance the stamp. Never promote a proposal.
+        if (status == SnapshotStatus.Conflict) Stop();
+        if (!lifetime.IsCancellationRequested) await Read();
+        return status switch
+        {
+            SnapshotStatus.Committed when candidate?.Partial != null => "Incomplete list saved separately.",
+            SnapshotStatus.Committed => "Complete list saved.",
+            SnapshotStatus.Cleared => "History cleared.",
+            SnapshotStatus.Conflict => "History changed. Review it before trying again.",
+            _ => "History update failed. Check the current history before trying again."
+        };
     }
 
     protected override void OnClosed(EventArgs e)
     {
-        closed = true;
+        lifetime.Cancel();
+        Stop();
         PreviewView.RefreshRequested -= Refresh;
         base.OnClosed(e);
     }

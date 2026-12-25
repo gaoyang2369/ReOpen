@@ -6,16 +6,20 @@ namespace ReOpen.App;
 
 internal static class DiscoveryMapping
 {
-    internal static PreviewState Present(ProcessCapture sample)
-    {
-        if (sample.Status is not (CaptureStatus.Complete or CaptureStatus.Partial))
-            return PreviewState.Failed;
+    internal static IReadOnlyList<ApplicationCandidate> Group(ProcessCapture sample) =>
+        sample.Status is CaptureStatus.Complete or CaptureStatus.Partial
+            ? ApplicationClassifier.Classify(sample.Rows.Select(ToFacts))
+            : [];
 
-        var rows = ApplicationClassifier.Classify(sample.Rows.Select(ToFacts)).Select(ToRow);
-        return sample.Status == CaptureStatus.Complete
-            ? PreviewState.Complete(rows)
-            : PreviewState.Partial(rows);
-    }
+    internal static PreviewState Present(ProcessCapture sample) => Present(sample.Status, Group(sample));
+
+    internal static PreviewState Present(CaptureStatus status, IReadOnlyList<ApplicationCandidate> groups) =>
+        status switch
+        {
+            CaptureStatus.Complete => PreviewState.Complete(groups.Select(ToRow)),
+            CaptureStatus.Partial => PreviewState.Partial(groups.Select(ToRow)),
+            _ => PreviewState.Failed
+        };
 
     internal static ProcessFacts ToFacts(ObservedProcess process)
     {
@@ -39,7 +43,11 @@ internal static class DiscoveryMapping
             Decision.Excluded => PreviewDecision.Excluded,
             _ => throw new ArgumentOutOfRangeException(nameof(candidate))
         };
-        var reason = candidate.Reason switch
+        return new(candidate.Label, candidate.PathHint, decision, Describe(candidate.Reason), candidate.InstanceCount);
+    }
+
+    internal static string Describe(ClassificationReason reason) =>
+        reason switch
         {
             ClassificationReason.DirectEntry => "A direct application entry was verified.",
             ClassificationReason.UnverifiedEntry => "No direct application entry was verified.",
@@ -53,8 +61,6 @@ internal static class DiscoveryMapping
             ClassificationReason.Elevated => "This application is running with elevated permissions.",
             ClassificationReason.IncompleteEvidence => "Host status or elevation could not be verified.",
             ClassificationReason.ConflictingEvidence => "Instances of this application have conflicting evidence.",
-            _ => throw new ArgumentOutOfRangeException(nameof(candidate))
+            _ => throw new ArgumentOutOfRangeException(nameof(reason))
         };
-        return new(candidate.Label, candidate.PathHint, decision, reason, candidate.InstanceCount);
-    }
 }

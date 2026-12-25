@@ -2,17 +2,24 @@
 
 [Plan](../plans/2026-12-25-009-snapshot-recording.md) · [Shared agreement](../plans/2026-12-25-004-snapshot-planning.md) · [Map](../README.md)
 
-**Status:** Queued. Prerequisites passed the [main regression](../evidence/2026-12-25-020-wave-c-main-regression.md).
+**Status:** Done. Local verification complete, pending independent review. [Wave C regression](../evidence/2026-12-25-020-wave-c-main-regression.md) verified.
 
-- Branch `plan/2026-12-25-009-snapshot-recording` in `../ReOpen-009-snapshot-recording`.
-- Own `src/ReOpen.App/Recording/`, `src/ReOpen.App/MainWindow.xaml`, `src/ReOpen.App/MainWindow.xaml.cs`, `src/ReOpen.App/DiscoveryMapping.cs`, `eng/verify.ps1` and `tests/ReOpen.Recording.Checks/`, this handoff and new evidence.
-- Private history root, fake clock, injected capture and unshown STA host. Record the exact starting revision and upstream heads before implementation.
+- Clean branch `plan/2026-12-25-009-snapshot-recording` in `../ReOpen-009-snapshot-recording` from `05dfc08f4bf7ba382df2ec62c5ea6e546ab78863`. Local main, tracking ref and remote main matched. All three ancestry checks exited 0.
+- Reviewed inputs 005 `9612d331f358767cc1922bf2d8cb310fd6952dd4`, 006 `1a3196768c232b4a425d01c82a084946f4218f8c`, 008 `966337d6fe203a7301df7660eb63fad0cd235f6b`.
+- Before implementation, PowerShell 7.7.0 and .NET SDK 10.0.405 with isolated offline caches. `.\eng\verify.ps1` passed 80 Markdown files, 20 pairs, project boundaries, Release with zero warnings or errors and Core, Windows, Preview and Discovery checks. Reserved 021 after checking branches and worktrees.
 
-| Test | Status | Evidence | Checkpoint |
+| Test | Status | Evidence | Expected outcome fixed before implementation |
 | --- | --- | --- | --- |
-| T01 | Pending | No run yet | Load before recording |
-| T02 | Pending | No run yet | Schedule and stop |
-| T03 | Pending | No run yet | Simulate restart |
-| T04 | Pending | No run yet | Verify the complete flow |
+| T01 | Passed | [Run 021](../evidence/2026-12-25-021-snapshot-recording-run-01.md#t01) | Read first with recording off. Distinguish missing, empty, saved, backup, corrupt, inaccessible and unsupported. Map all three verdicts by name. Preserve either future slot. |
+| T02 | Passed | [Run 021](../evidence/2026-12-25-021-snapshot-recording-run-01.md#t02) | At 60 seconds serialize slow samples and storage. One capture and classification per accepted sample. Refresh never writes. Explicit save resamples. Show repeated partial skips. Stop, cancellation, failure, retry and close leave no late writes or UI results from pending captures. |
+| T03 | Passed | [Run 021](../evidence/2026-12-25-021-snapshot-recording-run-01.md#t03) | Reopen one root with three identities including two Review. Retain five plus the pin. Partial, omitted, failed, interrupted and stale attempts cannot rotate it. Confirm a genuine empty complete save. Recover from backup. |
+| T04 | Passed | [Run 021](../evidence/2026-12-25-021-snapshot-recording-run-01.md#t04) | Require exact confirmed revision even for corrupt recovery. Reread after failure. Clear both copies and reopen missing. Count mutations, run all suites and prove both failure exits in a disposable copy. |
 
-**Next action.** Use the coordinator-issued final main commit and a dedicated worktree. Run independently of 010. Record the exact base and baseline before implementation.
+## Host contract and limitations
+
+- [MainWindow](../../src/ReOpen.App/MainWindow.xaml.cs) owns a run ID, a recording timer and one dispatcher admission gate. The production constructor uses detailed Windows capture and [HistoryFiles](../../src/ReOpen.App/Recording/HistoryFiles.cs) under the current user's local application data directory in ReOpen. Tests inject a capture delegate, IHistoryFiles, TimeProvider and a confirmation delegate. The existing capture-only constructor remains a storage-free preview.
+- [RecordingSample](../../src/ReOpen.App/Recording/RecordingSample.cs) keeps the grouped candidates, UTC capture time and generation ID through consent. A refresh has no save intent. Automatic ticks use a trial 60-second period and drop overlaps. Stop discards pending automatic samples. Close discards pending samples and suppresses UI completion. Synchronous mutations already inside the store may finish.
+- [HistoryReport](../../src/ReOpen.App/Recording/HistoryReport.cs) binds a read to its revision. The control receives complete lists in commit order and the separate partial last. Keys are generation GUIDs in N format. Backup requires an explicit save to repair. Conflict stops recording. Retry reloads. Confirmed clear stops the timer. Only Corrupt with a nonblank revision permits the separate destructive prompt.
+- Synthetic STA and fixed-drive file tests only. No real desktop, menu, profile data, interactive prompt, power loss, reboot, login changes or launch. A run represents a host lifetime. Multiple writers can invalidate a pending change. Storage still assumes a stable private directory and cooperating writers.
+
+**Next action.** Independently review this local head and [evidence](../evidence/2026-12-25-021-snapshot-recording-run-01.md). Retain the branch and worktree for the coordinator. No integration or release.
