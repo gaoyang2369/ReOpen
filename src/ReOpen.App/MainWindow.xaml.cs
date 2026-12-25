@@ -9,6 +9,7 @@ using ReOpen.Windows.SnapshotStorage;
 
 [assembly: InternalsVisibleTo("ReOpen.Windows.Checks")]
 [assembly: InternalsVisibleTo("ReOpen.Recording.Checks")]
+[assembly: InternalsVisibleTo("ReOpen.SnapshotPreview.Checks")]
 
 namespace ReOpen.App;
 
@@ -17,7 +18,8 @@ public partial class MainWindow : Window
     private static readonly TimeSpan Period = TimeSpan.FromSeconds(60);
     private readonly Guid runId = Guid.NewGuid();
     private readonly CancellationTokenSource lifetime = new();
-    private readonly Func<ProcessCapture> capture;
+    private readonly SampleSource source;
+    private HistoryComparison? comparison;
     private readonly TimeProvider clock;
     private readonly IHistoryFiles? files;
     private readonly Func<string, bool> confirm;
@@ -26,15 +28,19 @@ public partial class MainWindow : Window
     private CancellationTokenSource? recording;
     internal bool Busy { get; private set; }
 
-    public MainWindow() : this(new WindowsProcessSource().CaptureDetailed, new HistoryFiles(), TimeProvider.System) { }
+    public MainWindow() : this(SampleSource.Local(), new HistoryFiles(), TimeProvider.System) { }
 
     // Discovery-only hosts have no storage capability.
     internal MainWindow(Func<ProcessCapture> capture) : this(capture, null, TimeProvider.System) { }
 
     internal MainWindow(Func<ProcessCapture> capture, IHistoryFiles? files, TimeProvider clock,
         Func<string, bool>? confirm = null)
+        : this(new SampleSource(_ => SampleCatalog.Unavailable, _ => capture()), files, clock, confirm) { }
+
+    internal MainWindow(SampleSource source, IHistoryFiles? files, TimeProvider clock,
+        Func<string, bool>? confirm = null)
     {
-        this.capture = capture;
+        this.source = source;
         this.files = files;
         this.clock = clock;
         this.confirm = confirm ?? (message => MessageBox.Show(this, message, "ReOpen",
@@ -47,6 +53,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        HistoryView.CompareRequested += Compare;
         HistoryView.RecordingRequested += Toggle;
         HistoryView.SaveRequested += (_, _) => Save();
         HistoryView.RetryRequested += (_, _) => Reload();
@@ -57,7 +64,7 @@ public partial class MainWindow : Window
     private void Apply(string? notice)
     {
         if (lifetime.IsCancellationRequested || report is null) return;
-        HistoryView.Apply(report.Present(timer != null, notice));
+        HistoryView.Apply(report.Present(timer != null, notice), comparison);
         ClearEmpty.Visibility = report.CanClearEmpty ? Visibility.Visible : Visibility.Collapsed;
         DiscardCorrupt.Visibility = report.CanDiscard ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -73,6 +80,8 @@ public partial class MainWindow : Window
             return;
         }
         Busy = true;
+        comparison = null;
+        HistoryView.SetBusy(true);
         PreviewView.IsEnabled = ClearEmpty.IsEnabled = DiscardCorrupt.IsEnabled = false;
         string? notice = null;
         try
@@ -92,6 +101,7 @@ public partial class MainWindow : Window
             Busy = false;
             if (!lifetime.IsCancellationRequested)
             {
+                HistoryView.SetBusy(false);
                 PreviewView.IsEnabled = ClearEmpty.IsEnabled = DiscardCorrupt.IsEnabled = true;
                 Apply(notice);
             }
@@ -154,6 +164,41 @@ public partial class MainWindow : Window
         timer = null;
     }
 
+    private void Compare(object? sender, EventArgs e)
+    {
+        if (Busy || report is not { Writable: true } current || HistoryView.SelectedKey is not { } key)
+            return;
+        var saved = current.History.Complete.FirstOrDefault(item => item.Id.ToString("N") == key)
+            ?? current.History.Partial;
+        if (saved == null || saved.Id.ToString("N") != key) return;
+
+        var version = HistoryView.ViewVersion;
+        var token = lifetime.Token;
+        Run(async () =>
+        {
+            var (sample, result) = await Task.Run(() =>
+            {
+                var sample = RecordingSample.Collect(source, clock, runId, current.History, null, token);
+                return (sample, HistoryComparison.Create(saved, version, sample, source, token));
+            }, token);
+            token.ThrowIfCancellationRequested();
+            await Read();
+            token.ThrowIfCancellationRequested();
+            if (report == null || report.Revision != current.Revision || report.Status != current.Status)
+            {
+                // A fresh revision must not let the timer bypass the existing conflict guard.
+                Stop();
+                return "History changed. Review the saved lists and compare again.";
+            }
+            if (version != HistoryView.ViewVersion || key != HistoryView.SelectedKey)
+                return "Selection changed. Compare again for this list.";
+
+            PreviewView.Apply(sample.Preview);
+            comparison = result;
+            return null;
+        });
+    }
+
     private void Refresh(object? sender, EventArgs e) => Run(() => Sample(null, lifetime.Token));
 
     private void Save(CancellationToken? tick = null) => Run(() =>
@@ -167,7 +212,7 @@ public partial class MainWindow : Window
         try
         {
             sample = await Task.Run(() =>
-                RecordingSample.Collect(capture, clock, runId, history, intent, token), token);
+                RecordingSample.Collect(source, clock, runId, history, intent, token), token);
         }
         catch (Exception) when (!token.IsCancellationRequested)
         {

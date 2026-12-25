@@ -44,10 +44,19 @@
       <ComboBox x:Name="Lists" DockPanel.Dock="Top" Margin="0,7" Padding="6,4"
                 AutomationProperties.Name="Saved list and local capture time"
                 DisplayMemberPath="Title" SelectionChanged="SelectList" />
-      <TextBlock x:Name="Summary" DockPanel.Dock="Top" Margin="0,0,0,6" TextWrapping="Wrap" />
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+        <Button x:Name="Compare" DockPanel.Dock="Right" Margin="6,0,0,0"
+                Click="RequestComparison"
+                ToolTip="Scan running apps and compare with this list. Nothing is saved or opened." />
+        <Button x:Name="SavedRows" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="7,5"
+                Content="Show sa_ved" Click="ShowSaved" />
+        <TextBlock x:Name="Summary" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" />
+      </DockPanel>
       <ScrollViewer x:Name="ComparisonPanel" DockPanel.Dock="Top" MaxHeight="48"
                     VerticalScrollBarVisibility="Auto">
-        <TextBlock x:Name="Comparison" TextWrapping="Wrap" />
+        <TextBlock x:Name="Comparison" TextWrapping="Wrap"
+                   ToolTip="Missing counts only independently verified targets. Other absent apps need review or are unavailable."
+                   FontSize="13" Foreground="#006B65" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
       </ScrollViewer>
       <ListBox x:Name="Applications" BorderBrush="#C6D2DC" HorizontalContentAlignment="Stretch"
                AutomationProperties.Name="Saved applications" VirtualizingPanel.ScrollUnit="Pixel"

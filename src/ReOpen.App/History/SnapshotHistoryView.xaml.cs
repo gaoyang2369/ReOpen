@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using ReOpen.App.Recording;
 
 namespace ReOpen.App.History;
 
@@ -8,11 +9,13 @@ public partial class SnapshotHistoryView : UserControl
 {
     private HistoryState state = new(HistoryStatus.NeverSaved);
     private bool applying;
+    private bool busy;
     private string? preferredKey;
 
     public SnapshotHistoryView()
     {
         InitializeComponent();
+        SetBusy(false);
         Apply(state);
     }
 
@@ -22,10 +25,15 @@ public partial class SnapshotHistoryView : UserControl
     public event EventHandler? RetryRequested;
     public event EventHandler<string>? SelectionRequested;
 
+    internal event EventHandler? CompareRequested;
+    internal long ViewVersion { get; private set; }
+
     public string? SelectedKey => (Lists.SelectedItem as HistoryGeneration)?.Key;
 
     // Complete every action with Apply on the UI thread, including failures.
-    public void Apply(HistoryState next)
+    public void Apply(HistoryState next) => Apply(next, null);
+
+    internal void Apply(HistoryState next, HistoryComparison? comparison)
     {
         ArgumentNullException.ThrowIfNull(next);
         VerifyAccess();
@@ -61,7 +69,7 @@ public partial class SnapshotHistoryView : UserControl
                 ?? next.Generations.FirstOrDefault(item => item.Kind != GenerationKind.Incomplete);
             if (next.Status != HistoryStatus.Loading)
                 preferredKey = SelectedKey;
-            ShowList();
+            ShowList(comparison);
         }
         finally
         {
@@ -74,25 +82,56 @@ public partial class SnapshotHistoryView : UserControl
         if (applying || !Lists.IsEnabled)
             return;
 
+        ViewVersion++;
         preferredKey = SelectedKey;
         ShowList();
         if (preferredKey is string key)
             SelectionRequested?.Invoke(this, key);
     }
 
-    private void ShowList()
+    internal void SetBusy(bool value)
+    {
+        busy = value;
+        Compare.IsEnabled = !busy && Lists.IsEnabled;
+        if (busy) ShowList();
+        else Compare.Content = "Co_mpare now";
+    }
+
+    private void ShowSaved(object sender, RoutedEventArgs e)
+    {
+        ViewVersion++;
+        ShowList();
+        Compare.Focus();
+    }
+
+    private void RequestComparison(object sender, RoutedEventArgs e)
+    {
+        if (Compare.IsEnabled && Compare.Visibility == Visibility.Visible && Lists.IsEnabled && SelectedKey != null)
+        {
+            Compare.Content = "Comparing…";
+            CompareRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void ShowList(HistoryComparison? comparison = null)
     {
         var item = Lists.SelectedItem as HistoryGeneration;
+        Compare.Visibility = item != null && CompareRequested != null && state.Status == HistoryStatus.Saved
+            ? Visibility.Visible : Visibility.Collapsed;
+        if (comparison?.Key != item?.Key || comparison?.ViewVersion != ViewVersion)
+            comparison = null;
+        SavedRows.Visibility = comparison == null ? Visibility.Collapsed : Visibility.Visible;
         Summary.Text = item?.Summary ?? (state.Generations.Count > 0 ? "Select a saved list to view it." : "");
         Summary.Visibility = Summary.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-        Comparison.Text = item?.Comparison ?? "";
+        Comparison.Text = comparison?.Summary ?? item?.Comparison ?? "";
         ComparisonPanel.Visibility = Comparison.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-        if (ReferenceEquals(Applications.ItemsSource, item?.Rows) && item is not null)
+        IReadOnlyList<object>? rows = comparison == null ? item?.Rows : comparison.Rows;
+        if (ReferenceEquals(Applications.ItemsSource, rows) && item is not null)
             return;
-        Applications.ItemsSource = item?.Rows;
-        Applications.Visibility = item?.Rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (item?.Rows.Count > 0)
-            Applications.ScrollIntoView(item.Rows[0]);
+        Applications.ItemsSource = rows;
+        Applications.Visibility = rows?.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (rows?.Count > 0)
+            Applications.ScrollIntoView(rows[0]);
     }
 
     private void BeginRequest(string message)
@@ -132,6 +171,8 @@ public partial class SnapshotHistoryView : UserControl
         Actions.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
         Actions.IsEnabled = !show;
         Lists.IsEnabled = !show;
+        Compare.IsEnabled = !show && !busy;
+        SavedRows.IsEnabled = !show;
         Confirmation.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         Confirmation.IsEnabled = show;
     }
