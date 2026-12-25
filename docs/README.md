@@ -14,7 +14,7 @@ Deliver one local preview showing which tools were found and why. A real tray-on
 | A · [2026-12-24-006-discovery-preview](plans/2026-12-24-006-discovery-preview.md) | WPF preview from the planning commit | App/Preview and Preview.Checks only. Use a private STA and synthetic rows. | [Presentation checks](progress/2026-12-24-006-discovery-preview.md) cover counts, states and binding |
 | B · [2026-12-24-002-application-discovery](plans/2026-12-24-002-application-discovery.md) | Wire and validate all three reviewed outputs on a combined baseline | App composition, integration checks and shared verification. Reserve one controlled interactive desktop. | [Milestone checks](progress/2026-12-24-002-application-discovery.md) include a real tray comparison |
 
-Wave A is integrated. See the [integration plan](plans/2026-12-25-001-wave-a-integration.md), [handoff](progress/2026-12-25-001-wave-a-integration.md) and [main regression](evidence/2026-12-25-005-wave-a-main-regression.md). [Plan 002](progress/2026-12-24-002-application-discovery.md) passed independent review for the approved two-tool comparison. Integration is pending.
+Wave A is integrated. See the [integration plan](plans/2026-12-25-001-wave-a-integration.md), [handoff](progress/2026-12-25-001-wave-a-integration.md) and [main regression](evidence/2026-12-25-005-wave-a-main-regression.md). [Plan 002](progress/2026-12-24-002-application-discovery.md) passed independent review for the approved two-tool comparison. Wave B is integrated. See the [integration plan](plans/2026-12-25-003-wave-b-integration.md), [handoff](progress/2026-12-25-003-wave-b-integration.md) and [main regression](evidence/2026-12-25-009-wave-b-main-regression.md).
 
 ## Handoff boundaries
 
