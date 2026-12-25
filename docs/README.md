@@ -14,7 +14,9 @@
 
 [Wave D integration](plans/2026-12-25-015-wave-d-integration.md) · [Main regression](evidence/2026-12-25-027-wave-d-main-regression.md) · [Handoff](progress/2026-12-25-015-wave-d-integration.md)
 
-Wave D is on main. Run the comparison UI (011) and manual reopen service (016) in parallel. The first end-to-end manual recovery build is 017.
+[Wave E review](plans/2026-12-25-018-wave-e-review.md) · [Review handoff](progress/2026-12-25-018-wave-e-review.md) · [Initial regression](evidence/2026-12-25-031-wave-e-joint-regression.md) · [Round 1 passed](evidence/2026-12-26-002-wave-e-recheck-01.md)
+
+Wave E passed independent review and isolated regression. Keep 017 queued until 011 and 016 pass together on main.
 
 | Wave and plan | Outcome | Requires | Exclusive implementation scope | Handoff |
 | --- | --- | --- | --- | --- |

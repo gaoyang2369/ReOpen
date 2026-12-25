@@ -10,11 +10,12 @@
 | T02 | Passed | [Parallel ownership and gates](../evidence/2026-12-25-010-snapshot-planning-checks.md) |
 | T03 | Passed | [Verification and scope](../evidence/2026-12-25-010-snapshot-planning-checks.md) |
 
-## Current handoff · 2026-12-25
+## Current handoff · 2026-12-26
 
-Wave D merged in PRs #17, #18 and #19. [010](2026-12-25-010-recovery-comparison.md) and [009](2026-12-25-009-snapshot-recording.md) passed on main at `bd4521c`. The [014 review](2026-12-25-014-wave-d-review.md) closed the retained backup issue in one round. See [015](2026-12-25-015-wave-d-integration.md) and [main regression](../evidence/2026-12-25-027-wave-d-main-regression.md). No startup behavior or real launch has shipped.
+Wave D remains on local and remote main at `eed997edbb38dc598c7699299e6c8253eeeacb7c`. [Wave E review](2026-12-25-018-wave-e-review.md) passed [round 1](../evidence/2026-12-26-002-wave-e-recheck-01.md) on `plan/2026-12-25-018-wave-e-review` in `../ReOpen-review-E-018`. Original evidence remains on the implementation branches.
 
-- Start [011](2026-12-25-011-snapshot-comparison-preview.md) and [016](2026-12-25-016-manual-reopen.md) independently from the same coordinator-verified final main. Only 011 edits the shared verifier. Use evidence 028 and 029 respectively if free on this date. Recheck numbering before use.
-- Integrate 011 then 016 after review and authorization. [017](2026-12-25-017-reopen-flow.md) waits for both. Build a user-confirmed manual restore first. Require a controlled two-tool demonstration before claiming success. Keep automatic recovery and sign-in out of this slice.
+- [011 preview](2026-12-25-011-snapshot-comparison-preview.md) at `7bf17dd` passed unchanged. Integrate first when authorized.
+- [016 manual service](2026-12-25-016-manual-reopen.md) at `a2118d1` passed. The final observation finding is closed. Callers must supply fresh independent proof.
+- Follow with 018 records. Rerun the common verifier, standalone ManualReopen and joint checks on the actual integrated commit before [017](2026-12-25-017-reopen-flow.md). Keep real launch tests separate. 017 still needs an independent proof source and controlled demonstration.
 
-Retain local reproduction assets in ReOpen-Wave-D-20261225. No further development, publication or desktop testing is implied by this handoff.
+Review only. No publication, integration or cleanup. Retain the worktrees and local ReOpen-Wave-E-Recheck-01-Kit. Check for drift before integration.
