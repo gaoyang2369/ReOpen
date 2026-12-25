@@ -1,15 +1,27 @@
-# 2026-12-24-002 • Read-only application discovery
+# 2026-12-24-002 · Read-only application discovery
 
-**Objective:** derive a reviewable application list from process observations, including hidden and tray-only tools. Depends on [project initialization](2026-12-24-001-project-init.md). Proposed branch `plan/2026-12-24-002-application-discovery`, worktree `../ReOpen-002`. [Progress](../progress/2026-12-24-002-application-discovery.md).
+[Progress](../progress/2026-12-24-002-application-discovery.md) · [Batch agreement](../README.md#handoff-boundaries) · [Product decisions](../product/2026-12-24-001-application-recovery.md)
 
-**Deliverable:** a read-only preview of eligible, review and excluded entries, with reasons. Keep paths local to the preview. No durable app inventory, startup registration, termination, reboot or launch. Avoid shelling out to Task Manager or requiring administrator privileges.
+**Objective.** On demand, show which applications are running, including tray-only and portable utilities. Explain each eligible, review or excluded decision. Application visibility must not depend on a main window.
 
-| Test | Acceptance criterion |
-| --- | --- |
-| T01 | Synthetic fixtures include a tray-only utility, a portable app, a browser family, a service, an updater, a shared host and an unreadable entry. Declare expected decisions before coding. |
-| T02 | The Windows source limits observation to the current user and interactive session. Access failures and disappearing processes do not abort the sample. Use test doubles for inaccessible cases. |
-| T03 | A tray-only candidate survives with no main window. Repeated instances collapse by identity and equal filenames at different paths remain distinct. |
-| T04 | Known services, helpers and updaters are excluded. Ambiguous hosts go to review. Every decision has a reason. No raw command line is stored or replayed. |
-| T05 | Compare the preview with a known test set including a real tray app. Record expected count, misses, false positives and duplicates. No unrelated tools are opened, closed or logged. |
+**Scope decision, 2026-12-24.** The original queued milestone retains T01 through T05. The [planning assignment](2026-12-24-003-discovery-planning.md) delegates component work to three parallel plans. This plan owns end-to-end evidence. Do not reimplement those components or mark their tests as integrated by inference.
 
-Done when all five tests have evidence, the controlled set has no missed eligible tools or duplicate entries, and no known helper is eligible. If the interactive desktop cannot be observed, mark T05 Blocked. Synthetic results alone do not establish tray coverage.
+**Gate.** Wave B depends on [observation](2026-12-24-004-windows-observation.md), [classification](2026-12-24-005-application-classification.md) and [preview](2026-12-24-006-discovery-preview.md). Wait for a reviewed combined commit including all three. Verify each recorded head or its integration equivalent and rerun each suite. Use `plan/2026-12-24-002-application-discovery` in `../ReOpen-002` only after release.
+
+**Deliverables and ownership.** Wire the existing view to a manual refresh in the WPF host. Map observation signals to the classifier and candidates to display rows. Own App composition outside Preview, `tests/ReOpen.Discovery.Checks/`, the combined check command in `eng/verify.ps1`, this handoff and its evidence. Retain or explicitly invoke both standalone suites. Keep the existing solution checks. Return upstream defects to their owners.
+
+**Exclusions.** No inventory export, snapshots, app launch, termination, automatic startup, reboot, elevation or command replay. Never log raw inventory. An unknown or failed sample must not appear as a valid empty session.
+
+| Test | Task | Verification | Expected result |
+| --- | --- | --- | --- |
+| T01 | Fix the reference matrix before wiring. | Compose fake input through the real classifier and presentation mapping. Declare expected rows for the common tray, portable, browser, service, updater, shared-host and unknown-path cases. | Assert decisions, instance totals, reasons and visible counts with no hard-coded production demo rows. |
+| T02 | Validate observation boundaries. | Reuse denied-access, disappearing process, wrong-owner, wrong-session and stale-parent cases. Inject partial and failed captures. | Only the current user's interactive observations reach presentation. Partial results are flagged and a later refresh succeeds. |
+| T03 | Preserve tray and portable identities. | Replay visible, hidden and never-visible observations. Vary PID and path casing, repeat instances and present equal filenames at distinct paths. Refresh twice. | A hidden candidate survives. Equivalent paths group once, distinct paths remain separate and stale rows disappear. |
+| T04 | Prove classification and presentation agree. | Compare every displayed decision and reason with the reference matrix. Check known helpers, services and updaters, ambiguous hosts, unreadable paths, privacy and read-only behavior. | Zero eligible known helpers, no blank reasons, ambiguous items shown for review and no raw command-line storage or replay. |
+| T05 | Validate on a controlled interactive Windows desktop. | Declare the expected set before refreshing, including an already-running real tray-only utility. Compare known tools with grouped preview rows twice and inspect the actual view. | Record aggregate expected, observed, missed, false-positive and duplicate counts. Require zero missed expected tools, false eligible helpers and duplicate rows. Record review-only hits separately. |
+
+## Acceptance and rollback
+
+Run `.\eng\verify.ps1` before and after integration. The final command must invoke the portable, Windows fixture, preview and integration checks. Keep live verification manual and separate. Check T05 with a user-approved controlled set, observe only, and retain sanitized counts. If a live desktop or real tray fixture is unavailable, mark T05 Blocked and keep the milestone open. No opening or closing unrelated tools.
+
+Completion requires all five passed rows with new integrated evidence, the tested combined baseline, the exact component revisions and independent review. If wiring fails, retain the branch for diagnosis, keep the inert host on the baseline and withhold integration. No user-state rollback is needed.
