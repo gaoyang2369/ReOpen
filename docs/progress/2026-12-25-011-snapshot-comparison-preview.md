@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-25-011-snapshot-comparison-preview.md) · [Shared agreement](../plans/2026-12-25-004-snapshot-planning.md) · [Map](../README.md)
 
-**Status:** Queued. Hold until 005, 006, 007, 008, 009, 010 are reviewed and available together.
+**Status:** Ready. Dependencies passed [together](../evidence/2026-12-25-027-wave-d-main-regression.md).
 
 - Branch `plan/2026-12-25-011-snapshot-comparison-preview` in `../ReOpen-011-snapshot-comparison-preview`.
 - Own `src/ReOpen.App/Recording/`, `src/ReOpen.App/History/`, `src/ReOpen.App/MainWindow.xaml`, `src/ReOpen.App/MainWindow.xaml.cs`, `src/ReOpen.App/DiscoveryMapping.cs`, `eng/verify.ps1` and `tests/ReOpen.SnapshotPreview.Checks/`, this handoff and new evidence.
@@ -15,4 +15,4 @@
 | T03 | Pending | No run yet | Run consolidated regression |
 | T04 | Pending | No run yet | Check the user flow |
 
-**Next action.** Await a coordinator-issued base. Do not start from the planning branch alone. No implementation, validation, acceptance or integration has occurred.
+**Next action.** Use the coordinator-issued final verified main. Work in parallel with 016 without consuming its branch. No implementation yet.

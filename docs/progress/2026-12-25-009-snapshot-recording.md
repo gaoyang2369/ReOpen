@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-25-009-snapshot-recording.md) · [Shared agreement](../plans/2026-12-25-004-snapshot-planning.md) · [Map](../README.md)
 
-**Status:** Done. Round 1 correction verified locally, pending independent re-review. [Wave C regression](../evidence/2026-12-25-020-wave-c-main-regression.md) verified.
+**Status:** Done. Merged in PR #18 after [round 1](../evidence/2026-12-25-026-wave-d-recheck-01.md). [Wave C regression](../evidence/2026-12-25-020-wave-c-main-regression.md) verified.
 
 - Clean branch `plan/2026-12-25-009-snapshot-recording` in `../ReOpen-009-snapshot-recording` from `05dfc08f4bf7ba382df2ec62c5ea6e546ab78863`. Local main, tracking ref and remote main matched. All three ancestry checks exited 0.
 - Reviewed inputs 005 `9612d331f358767cc1922bf2d8cb310fd6952dd4`, 006 `1a3196768c232b4a425d01c82a084946f4218f8c`, 008 `966337d6fe203a7301df7660eb63fad0cd235f6b`.
@@ -24,4 +24,4 @@
 
 **2026-12-25 correction 01.** Review 014 T04 at `622f2c67c257dcd8c51032041fc70d2de5896d28` found a populated backup unreachable for confirmed deletion from zero-generation history. Reproduced the failure at `08309342e8a4d2b16585dc5fe04bc63969678100` before fixing it. [Round 1](../evidence/2026-12-25-025-snapshot-recording-correction-01.md) covers cancellation, stale revision and renewed consent, active and recovered sources, protected states and regression of T01–T04.
 
-**Next action.** Re-review the corrected 009 head with the updated probe route. Retain the branch and worktree for the coordinator. No integration or release.
+**Next action.** Preserve these controls in 011. See [main regression](../evidence/2026-12-25-027-wave-d-main-regression.md).

@@ -12,7 +12,9 @@
 
 [Wave D review](plans/2026-12-25-014-wave-d-review.md) · [Review handoff](progress/2026-12-25-014-wave-d-review.md) · [Initial checks](evidence/2026-12-25-024-wave-d-joint-regression.md) · [Round 1 passed](evidence/2026-12-25-026-wave-d-recheck-01.md)
 
-Wave D passed review in isolated copies. Keep 011 queued until both implementations pass regression together on main.
+[Wave D integration](plans/2026-12-25-015-wave-d-integration.md) · [Main regression](evidence/2026-12-25-027-wave-d-main-regression.md) · [Handoff](progress/2026-12-25-015-wave-d-integration.md)
+
+Wave D is on main. Run the comparison UI (011) and manual reopen service (016) in parallel. The first end-to-end manual recovery build is 017.
 
 | Wave and plan | Outcome | Requires | Exclusive implementation scope | Handoff |
 | --- | --- | --- | --- | --- |
@@ -23,12 +25,14 @@ Wave D passed review in isolated copies. Keep 011 queued until both implementati
 | D · [2026-12-25-009-snapshot-recording](plans/2026-12-25-009-snapshot-recording.md) | Recording and restart integration | 005, 006, 008 | `src/ReOpen.App/Recording/`, `src/ReOpen.App/MainWindow.xaml`, `src/ReOpen.App/MainWindow.xaml.cs`, `src/ReOpen.App/DiscoveryMapping.cs`, `eng/verify.ps1` | [Recording checks](progress/2026-12-25-009-snapshot-recording.md) |
 | D · [2026-12-25-010-recovery-comparison](plans/2026-12-25-010-recovery-comparison.md) | Portable recovery comparison | 005 | `src/ReOpen.Core/Recovery/` | [Comparison checks](progress/2026-12-25-010-recovery-comparison.md) |
 | E · [2026-12-25-011-snapshot-comparison-preview](plans/2026-12-25-011-snapshot-comparison-preview.md) | Historical comparison preview | 005, 006, 007, 008, 009, 010 | `src/ReOpen.App/Recording/`, `src/ReOpen.App/History/`, `src/ReOpen.App/MainWindow.xaml`, `src/ReOpen.App/MainWindow.xaml.cs`, `src/ReOpen.App/DiscoveryMapping.cs`, `eng/verify.ps1` | [SnapshotPreview checks](progress/2026-12-25-011-snapshot-comparison-preview.md) |
+| E · [2026-12-25-016-manual-reopen](plans/2026-12-25-016-manual-reopen.md) | One-shot request service | Verified D | Core and Windows ManualReopen directories and own tests | [Service checks](progress/2026-12-25-016-manual-reopen.md) |
+| F · [2026-12-25-017-reopen-flow](plans/2026-12-25-017-reopen-flow.md) | Confirm and reopen missing tools | Verified 011 and 016 | App, flow tests, verifier and usage docs | [Recovery checks](progress/2026-12-25-017-reopen-flow.md) |
 
-Only 009 and later 011 edit the shared verifier. The coordinator owns the index. Real launches and startup changes remain outside this milestone.
+011 owns the shared verifier in E. 016 stays disconnected and has a standalone suite. 017 owns composition and controlled acceptance. Defer sign-in and automatic recovery until manual recovery works.
 
 ## Completed read-only discovery milestone
 
-The integrated local preview explains which tools were found and why. The controlled comparison covered two tray tools. No automatic recording, launch or startup change is active.
+The integrated local preview explains which tools were found and why. The controlled comparison covered two tray tools. This discovery check did not test recording or launch.
 
 | Order and full plan ID | Deliverable and gate | Write boundary and shared resources | Acceptance and handoff |
 | --- | --- | --- | --- |
