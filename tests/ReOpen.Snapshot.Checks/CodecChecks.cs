@@ -11,13 +11,15 @@ internal static class CodecChecks
     internal static void Run()
     {
         var cases = 0;
-        void Expect(byte[] bytes, SnapshotVerdict expected = Corrupt)
+        var failures = new List<string>();
+        void Expect(byte[] bytes, SnapshotVerdict expected = Corrupt, string? name = null)
         {
             cases++;
             var result = SnapshotCodec.Decode(bytes);
-            if (result.Verdict != expected || (result.History is null) != (expected != Valid) ||
-                SnapshotCodec.Validate(bytes) != expected)
-                throw new InvalidOperationException($"T04 case {cases} expected {expected}, got {result.Verdict}");
+            var validation = SnapshotCodec.Validate(bytes);
+            if (result.Verdict != expected || validation != expected || (result.History != null) != (expected == Valid))
+                failures.Add($"Case {cases} {name} expected {expected}, Decode={result.Verdict}, " +
+                    $"Validate={validation}, history={result.History != null}");
         }
 
         var initial = SnapshotHistory.Empty;
@@ -42,6 +44,22 @@ internal static class CodecChecks
         Expect("""{"complete":[],"protectedId":null,"partial":null}"""u8.ToArray());
         Expect("""{"version":"1"}"""u8.ToArray());
         Expect("""{"version":1,"complete":[[[[[]]]]],"protectedId":null,"partial":null}"""u8.ToArray());
+
+        Expect("""{"version":2}"""u8.ToArray(), Unsupported, "v2");
+        Expect("""{"version":2147483648}"""u8.ToArray(), Unsupported, "Int32 overflow");
+        Expect("""{"version":18446744073709551616}"""u8.ToArray(), Unsupported, "UInt64 overflow");
+        foreach (var depth in new[] { 63, 64, SnapshotCodec.MaxBytes / 2 - 16 })
+        {
+            var data = new string('[', depth) + "0" + new string(']', depth);
+            Expect(Encoding.UTF8.GetBytes($$"""{"version":2,"data":{{data}}}"""), Unsupported, $"first {depth}");
+            Expect(Encoding.UTF8.GetBytes($$"""{"data":{{data}},"version":2}"""), Unsupported, $"last {depth}");
+        }
+        foreach (var token in new[] { "0", "-2", "2.0", "2e0", "null", "true" })
+            Expect(Encoding.UTF8.GetBytes($$"""{"version":{{token}}}"""));
+        Expect("""{"version":2147483648,"vers\u0069on":1}"""u8.ToArray());
+        Expect("""{"version":2,"data":[0}"""u8.ToArray());
+        Expect("""{"version":2}{}"""u8.ToArray());
+        Expect("""{"data":{"version":2}}"""u8.ToArray());
 
         var bytes = SnapshotCodec.Encode(Propose(Groups(2)).History);
         Expect(bytes, Valid);
@@ -137,6 +155,9 @@ internal static class CodecChecks
         empty.CopyTo(padded, 0);
         Expect(padded, Valid);
         Expect([.. padded, (byte)' ']);
+        if (failures.Count != 0)
+            throw new InvalidOperationException($"T04 {failures.Count}/{cases} mismatches: " +
+                string.Join(Environment.NewLine, failures));
         Console.WriteLine($"PASS T04 {cases} decode and validator cases, 1024-entry and 4 MiB limits.");
     }
 }

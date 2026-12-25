@@ -107,10 +107,12 @@ public static class SnapshotCodec
     }
 
     // Inspect only the envelope discriminator before applying any v1-specific constraints.
-    private static int ReadVersion(ReadOnlySpan<byte> bytes)
+    private static int? ReadVersion(ReadOnlySpan<byte> bytes)
     {
-        var reader = new Utf8JsonReader(bytes);
+        // Every open container needs a closing byte. The envelope is already capped at 4 MiB.
+        var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { MaxDepth = bytes.Length / 2 + 1 });
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
+        var found = false;
         int? version = null;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
@@ -118,13 +120,17 @@ public static class SnapshotCodec
             Require(reader.Read());
             if (isVersion)
             {
-                Require(version is null);
-                version = reader.GetInt32();
+                Require(!found && reader.TokenType == JsonTokenType.Number);
+                found = true;
+                var digits = reader.ValueSpan;
+                Require(digits[0] != (byte)'0' && !digits.ContainsAnyExceptInRange((byte)'0', (byte)'9'));
+                // A positive integer outside the supported range is still a version.
+                version = reader.TryGetInt32(out var number) ? number : null;
             }
             reader.Skip();
         }
-        Require(reader.TokenType == JsonTokenType.EndObject && !reader.Read() && version > 0);
-        return version.GetValueOrDefault();
+        Require(reader.TokenType == JsonTokenType.EndObject && !reader.Read() && found);
+        return version;
     }
 
     // Bound containers before allocating a DOM, even for a small payload full of tiny tokens.

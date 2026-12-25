@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-25-005-snapshot-model.md) · [Shared agreement](../plans/2026-12-25-004-snapshot-planning.md) · [Map](../README.md)
 
-**Status:** Done. Local implementation and synthetic verification passed on 2026-12-25. Pending independent review.
+**Status:** Done. Local correction and regression passed after joint review of `95aac2f6f0b023d68e811fce9ad3510b25aac606`.
 
 - Branch `plan/2026-12-25-005-snapshot-model` in `../ReOpen-005-snapshot-model`.
 - Clean start at planning `43e39bd6391480dc20c97419d360cbd1337f4e9a`, descendant of main `0712a6d1c5fd150920cb03619da3e8cafc9ef6ff`. No sibling dependencies.
@@ -13,7 +13,7 @@
 | T01 | Passed | [Run 01](../evidence/2026-12-25-011-snapshot-model-run-01.md) | Six instances in five groups yield two Review, one Eligible and two omissions. Ordering, PID, case and same-binary helper cannot change the retained identities. |
 | T02 | Passed | [Run 01](../evidence/2026-12-25-011-snapshot-model-run-01.md) | Six distinct saves retain five plus an older pin in commit order. Suppress repeats, failed writes, shutdown and automatic empties. Only confirmed genuine empty input records an empty generation. |
 | T03 | Passed | [Run 01](../evidence/2026-12-25-011-snapshot-model-run-01.md) | Skip failed, empty and automatic partial captures. Isolate an explicit useful partial from complete history and replace with complete data. |
-| T04 | Passed | [Run 01](../evidence/2026-12-25-011-snapshot-model-run-01.md) | Round-trip Unicode and canonical bytes. Reject malformed, contradictory, duplicate, extra or oversized v1 data. Distinguish unsupported versions. |
+| T04 | Passed | [Correction 01](../evidence/2026-12-25-018-snapshot-model-correction-01.md) · [Run 01](../evidence/2026-12-25-011-snapshot-model-run-01.md) | Round-trip Unicode and canonical bytes. Reject malformed, contradictory, duplicate, extra or oversized v1 data. Decode and Validate must protect positive future integers beyond Int32 and nested future fields in either order, with no usable history. |
 
 ## Consumer contract
 
@@ -34,4 +34,6 @@ Minimal valid v1 history with no saves yet
 
 A confirmed empty save has a complete generation with zero entries and omissions. Missing storage is a separate host outcome. No file, UI, current target assessment or launch behavior is provided here.
 
-**Next action.** Review the exact committed tree using the standalone suite, including the corrected physical paths. Retain the worktree for the coordinator. No integration or release yet.
+**2026-12-25 correction 01.** The version probe validates a positive integer token independently of Int32 range and scans the full envelope within the byte limit. Future versions return Unsupported with null History. The v1 depth and field checks are unchanged.
+
+**Next action.** The coordinator should independently rerun the 20 primary/backup protection cases on the corrected HEAD and check healthy v1, malformed and backup controls. Retain this worktree pending review.
