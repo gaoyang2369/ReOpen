@@ -1,0 +1,70 @@
+<UserControl x:Class="ReOpen.App.History.SnapshotHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F4F7FA" Foreground="#142E44" FontSize="14">
+  <UserControl.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+  </UserControl.Resources>
+  <Grid Margin="14,10">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <DockPanel>
+      <TextBlock x:Name="RecordingStatus" DockPanel.Dock="Right" VerticalAlignment="Center"
+                 Foreground="#006B65" FontWeight="SemiBold" />
+      <TextBlock Text="Snapshot history" FontSize="20" FontWeight="SemiBold" />
+    </DockPanel>
+    <TextBlock x:Name="Disclosure" Grid.Row="1" TextWrapping="Wrap" Margin="0,5,0,9"
+               FontSize="13" Foreground="#384F63"
+               Text="Snapshots store app paths, decisions, reasons, times, IDs and counts locally for your account. ReOpen keeps the latest five complete lists, one protected previous list, one incomplete list and a backup. Recording stops on exit." />
+    <Grid Grid.Row="2" Margin="0,0,0,8">
+      <WrapPanel x:Name="Actions">
+        <Button x:Name="Record" Click="ToggleRecording" />
+        <Button x:Name="Save" Content="_Save now" Click="RequestSave" />
+        <Button x:Name="Clear" Content="_Clear history…" Click="AskToClear" />
+        <Button x:Name="Retry" Content="Retr_y" Click="RequestRetry" />
+      </WrapPanel>
+      <WrapPanel x:Name="Confirmation" Visibility="Collapsed">
+        <TextBlock Text="Delete all lists and the backup?" VerticalAlignment="Center" Margin="0,0,10,0" />
+        <Button x:Name="Cancel" Content="_Cancel" Click="CancelClear" />
+        <Button x:Name="Confirm" Content="_Delete all" Click="ConfirmClear" />
+      </WrapPanel>
+    </Grid>
+    <DockPanel Grid.Row="3">
+      <ScrollViewer DockPanel.Dock="Top" VerticalScrollBarVisibility="Auto" MaxHeight="62">
+        <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                   FontWeight="SemiBold" />
+      </ScrollViewer>
+      <ComboBox x:Name="Lists" DockPanel.Dock="Top" Margin="0,7" Padding="6,4"
+                AutomationProperties.Name="Saved list and local capture time"
+                DisplayMemberPath="Title" SelectionChanged="SelectList" />
+      <TextBlock x:Name="Summary" DockPanel.Dock="Top" Margin="0,0,0,6" TextWrapping="Wrap" />
+      <ScrollViewer x:Name="ComparisonPanel" DockPanel.Dock="Top" MaxHeight="48"
+                    VerticalScrollBarVisibility="Auto">
+        <TextBlock x:Name="Comparison" TextWrapping="Wrap" />
+      </ScrollViewer>
+      <ListBox x:Name="Applications" BorderBrush="#C6D2DC" HorizontalContentAlignment="Stretch"
+               AutomationProperties.Name="Saved applications" VirtualizingPanel.ScrollUnit="Pixel"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Margin="7,6">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Decision}" Margin="8,0,0,0" />
+                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </DockPanel>
+              <TextBlock Text="{Binding PathHint}" TextWrapping="Wrap" Margin="0,3" FontSize="13" />
+              <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" Foreground="#384F63" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Grid>
+</UserControl>
