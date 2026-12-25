@@ -6,7 +6,9 @@
 
 **Gate.** Wave C. Start from the local commit containing the [planning agreement](2026-12-25-004-snapshot-planning.md). No sibling branch is required. Use `plan/2026-12-25-005-snapshot-model` in `../ReOpen-005-snapshot-model`.
 
-**Write boundary.** `src/ReOpen.Core/Snapshots/`, `tests/ReOpen.Snapshot.Checks/`, this plan's progress and new evidence only. Leave the solution, verification script, host wiring and all other components untouched. Add no package or project dependency on a sibling plan.
+**Write boundary.** `src/ReOpen.Core/SnapshotModel/`, `tests/ReOpen.Snapshot.Checks/`, this plan's progress and new evidence only. Leave the solution, verification script, host wiring and all other components untouched. Add no package or project dependency on a sibling plan.
+
+**2026-12-25 correction.** The [source path check](../evidence/2026-12-25-015-snapshot-path-checks.md) supersedes the original folder assignment at `43e39bd`. Retain the namespace and normal Git checks. For T03 cover a partial-only run between complete saves and assert the pin changes only on a successful complete save.
 
 **Resources.** Fixed UTC clock and synthetic candidates in memory. Use an isolated cache and a package-free console check project. Never launch real applications, change startup or collect a live inventory during automated checks.
 

@@ -10,7 +10,7 @@ Start the four C assignments independently from the same local planning commit. 
 
 | Wave and plan | Outcome | Requires | Exclusive implementation scope | Handoff |
 | --- | --- | --- | --- | --- |
-| C · [2026-12-25-005-snapshot-model](plans/2026-12-25-005-snapshot-model.md) | Snapshot model and history policy | Planning only | `src/ReOpen.Core/Snapshots/` | [Snapshot checks](progress/2026-12-25-005-snapshot-model.md) |
+| C · [2026-12-25-005-snapshot-model](plans/2026-12-25-005-snapshot-model.md) | Snapshot model and history policy | Planning only | `src/ReOpen.Core/SnapshotModel/` | [Snapshot checks](progress/2026-12-25-005-snapshot-model.md) |
 | C · [2026-12-25-006-snapshot-store](plans/2026-12-25-006-snapshot-store.md) | Atomic per-user history storage | Planning only | `src/ReOpen.Windows/SnapshotStorage/` | [SnapshotStore checks](progress/2026-12-25-006-snapshot-store.md) |
 | C · [2026-12-25-007-entry-evidence](plans/2026-12-25-007-entry-evidence.md) | Read-only application entry evidence | Planning only | `src/ReOpen.Windows/Entries/` | [Entry checks](progress/2026-12-25-007-entry-evidence.md) |
 | C · [2026-12-25-008-snapshot-history-view](plans/2026-12-25-008-snapshot-history-view.md) | Snapshot history and controls | Planning only | `src/ReOpen.App/History/` | [History checks](progress/2026-12-25-008-snapshot-history-view.md) |
