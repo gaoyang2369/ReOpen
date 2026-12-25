@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-24-002-application-discovery.md) · [Batch map](../README.md)
 
-**Status:** Running. All five checks passed for the approved scope. Awaiting independent review before completion.
+**Status:** Done. [Independent review](../evidence/2026-12-25-008-wave-b-independent-review.md) accepted all five checks for the approved scope at `a3dc31f`. Integration is pending.
 
 - Branch: `plan/2026-12-24-002-application-discovery`. Worktree: `../ReOpen-002`.
 - Required handoffs: [observation](2026-12-24-004-windows-observation.md), [classification](2026-12-24-005-application-classification.md) and [preview](2026-12-24-006-discovery-preview.md).
@@ -24,4 +24,4 @@
 - On 2026-12-25 the user limited T05 to the two matched tray tools after the first comparison missed one of three by label. The third remains unverified. No wider discovery claim follows from the repeat.
 - Keep this worktree, its local commit, both reports and the [offline checks](../../tests/ReOpen.Discovery.Checks/Program.cs). No live inventory is retained.
 
-**Next action.** Independently review the commit containing this handoff and rerun [verification](../../eng/verify.ps1). Keep any live comparison separate. No integration has been performed.
+**Next action.** Await integration authorization and repeat [verification](../../eng/verify.ps1) on the actual merged revision. The third tool remains unverified. Neither matched tool was classified as eligible.
