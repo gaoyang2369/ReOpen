@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-25-008-snapshot-history-view.md) · [Shared agreement](../plans/2026-12-25-004-snapshot-planning.md) · [Map](../README.md)
 
-**Status:** Done. Local implementation and synthetic verification passed. Independent review and integration are pending.
+**Status:** Done. Merged in PR #13. Verified on main in the [main regression](../evidence/2026-12-25-020-wave-c-main-regression.md).
 
 - Branch `plan/2026-12-25-008-snapshot-history-view` in `../ReOpen-008-snapshot-history-view`.
 - Clean start at local plan 004 `43e39bd6391480dc20c97419d360cbd1337f4e9a` above main `0712a6d1c5fd150920cb03619da3e8cafc9ef6ff`. No sibling dependency.
@@ -22,4 +22,4 @@
 - Use unique opaque ordinal keys. `SelectedKey` survives loading and refresh while present. Otherwise the view chooses Current, then the first complete list in supplied order. Incomplete requires explicit selection. Only a user selection raises `SelectionRequested` with the key. The optional comparison text belongs to its generation.
 - `RecordingRequested` carries the desired Boolean. `SaveRequested` asks for a fresh sample. `ClearRequested` follows inline confirmation only. `RetryRequested` asks to reload, never to repeat a write. End each request with `Apply`, including cancellation and failure. Reapplying invalidates a pending confirmation. The host must serialize work, reject late results, handle exceptions and obtain any required empty-save consent.
 
-**Limits and next action.** Retain this worktree and ignored negative fixture for independent review. No host, sampling, timers, file operations, launch or real desktop validation. Release 009 only after review on a combined base with 005 and 006.
+**Next action.** Exercise the host and unshown control together in 009.

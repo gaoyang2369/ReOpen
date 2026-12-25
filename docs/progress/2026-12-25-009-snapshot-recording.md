@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-25-009-snapshot-recording.md) · [Shared agreement](../plans/2026-12-25-004-snapshot-planning.md) · [Map](../README.md)
 
-**Status:** Queued. Hold until 005, 006, 008 are reviewed and available together.
+**Status:** Queued. Prerequisites passed the [main regression](../evidence/2026-12-25-020-wave-c-main-regression.md).
 
 - Branch `plan/2026-12-25-009-snapshot-recording` in `../ReOpen-009-snapshot-recording`.
 - Own `src/ReOpen.App/Recording/`, `src/ReOpen.App/MainWindow.xaml`, `src/ReOpen.App/MainWindow.xaml.cs`, `src/ReOpen.App/DiscoveryMapping.cs`, `eng/verify.ps1` and `tests/ReOpen.Recording.Checks/`, this handoff and new evidence.
@@ -15,4 +15,4 @@
 | T03 | Pending | No run yet | Simulate restart |
 | T04 | Pending | No run yet | Verify the complete flow |
 
-**Next action.** Await a coordinator-issued base. Do not start from the planning branch alone. No implementation, validation, acceptance or integration has occurred.
+**Next action.** Use the coordinator-issued final main commit and a dedicated worktree. Run independently of 010. Record the exact base and baseline before implementation.
