@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+    <UseWPF>true</UseWPF>
+    <!-- Reuse the Windows test friend and reader in this project's isolated output. -->
+    <AssemblyName>ReOpen.Windows.Checks</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../ReOpen.Windows.Checks/FixtureReader.cs" Link="FixtureReader.cs" />
+    <ProjectReference Include="../../src/ReOpen.App/ReOpen.App.csproj" />
+  </ItemGroup>
+</Project>

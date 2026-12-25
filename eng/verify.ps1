@@ -132,6 +132,13 @@ function Invoke-ReOpenBuild {
         if ($LASTEXITCODE) { throw 'Release build failed.' }
         & $sdk 'tests/ReOpen.Checks/bin/Release/net10.0/ReOpen.Checks.dll'
         if ($LASTEXITCODE) { throw 'Synthetic smoke checks failed.' }
+        foreach ($suite in 'Windows', 'Preview', 'Discovery') {
+            $project = "tests/ReOpen.$suite.Checks/ReOpen.$suite.Checks.csproj"
+            & $sdk restore $project --configfile NuGet.Config --nologo
+            if ($LASTEXITCODE) { throw "$suite checks restore failed." }
+            & $sdk run --project $project -c Release --no-restore
+            if ($LASTEXITCODE) { throw "$suite checks failed." }
+        }
     }
     finally {
         foreach ($key in $saved.Keys) { [Environment]::SetEnvironmentVariable($key, $saved[$key]) }
