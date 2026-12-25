@@ -2,11 +2,12 @@
 
 [Plan](../plans/2026-12-24-002-application-discovery.md) · [Batch map](../README.md)
 
-**Status:** Queued. Wave B awaits a verified combined baseline. No implementation, live test, review or integration has been completed for this milestone.
+**Status:** Queued. Released for one Wave B session. Implementation and T01 through T05 are pending.
 
 - Branch: `plan/2026-12-24-002-application-discovery`. Proposed worktree: `../ReOpen-002`.
 - Required handoffs: [observation](2026-12-24-004-windows-observation.md), [classification](2026-12-24-005-application-classification.md) and [preview](2026-12-24-006-discovery-preview.md).
-- Record each reviewed SHA and the combined starting SHA here before opening the worktree. The bootstrap and documentation revisions alone cannot run integration.
+- Reviewed components: 004 `2a87558`, 005 `5239188`, 006 `7e7ece9`. [Combined baseline](../evidence/2026-12-25-005-wave-a-main-regression.md): `2ae054e933720c5d605bf037f6c553cec5064299`.
+- Use the verified main descendant containing this handoff. Record its exact SHA before implementation.
 - Scope: App composition, integration checks, joint verification script, this file and new integrated evidence.
 
 | Test | Status | Evidence | Checkpoint |
@@ -17,4 +18,4 @@
 | T04 | Pending | No run yet | Decision reasons and read-only behavior |
 | T05 | Pending | No run yet | Controlled real tray comparison |
 
-**Next action.** Wait for all three reviewed components. The coordinator must confirm the combined baseline and reserve a Windows interactive session with an already-running tray utility. Collect only aggregate counts. Keep T05 open if access is unavailable. No retained test data yet.
+**Next action.** Start T01 with a synthetic reference matrix. Use named mappings and verify the minimum usable window size. Reserve an approved interactive session with an already-running tray utility for T05. Keep T05 blocked if unavailable.

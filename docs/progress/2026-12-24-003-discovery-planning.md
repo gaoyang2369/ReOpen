@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-24-003-discovery-planning.md) · [Project map](../README.md)
 
-**Status:** Done. Planning only. Local main remains at `f628a4d`. The independent documentation checkout uses `plan/2026-12-24-003-discovery-planning`.
+**Status:** Done. Integrated through [PR #1](https://github.com/gaoyang2369/ReOpen/pull/1) at `e904f0f`. [Main regression](../evidence/2026-12-25-005-wave-a-main-regression.md) passed.
 
 | Test | Status | Evidence |
 | --- | --- | --- |
@@ -12,6 +12,4 @@
 
 ## Handoff
 
-Planning is complete locally. No implementation plan is verified, reviewed or integrated. Retain this checkout and its commit as the launch baseline. No remote, PR or integration action is part of this assignment.
-
-**Next action.** When development is requested, start [observation](2026-12-24-004-windows-observation.md), [classification](2026-12-24-005-application-classification.md) and [preview](2026-12-24-006-discovery-preview.md) independently from the planning commit. Withhold [integration](2026-12-24-002-application-discovery.md) until the reviewed outputs share one verified baseline.
+The three assignments have passed review and merged. Continue with [Plan 002](2026-12-24-002-application-discovery.md).

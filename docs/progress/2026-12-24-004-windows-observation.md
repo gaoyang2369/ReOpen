@@ -2,10 +2,10 @@
 
 [Plan](../plans/2026-12-24-004-windows-observation.md) · [Batch map](../README.md)
 
-**Status:** Done. Developer regression passed. Awaiting independent Wave A re-review. [Baseline](../evidence/2026-12-24-005-windows-observation-run-01.md) passed.
+**Status:** Done. Integrated through [PR #2](https://github.com/gaoyang2369/ReOpen/pull/2) at `b614c79`. [Main regression](../evidence/2026-12-25-005-wave-a-main-regression.md) passed.
 
 - Base: `7e5692a43b16397dbe93aef3e636620716d66015`.
-- Branch: `plan/2026-12-24-004-windows-observation`. Worktree: `../ReOpen-004`.
+- Historical branch: `plan/2026-12-24-004-windows-observation`. Worktree: `../ReOpen-004`.
 - Dependency: [planning](../plans/2026-12-24-003-discovery-planning.md) only. No sibling output required.
 - Write scope: `src/ReOpen.Windows/Discovery/` and `tests/ReOpen.Windows.Checks/`, this file and new plan-specific evidence.
 
@@ -16,7 +16,7 @@
 | T03 | Passed | [Run 03](../evidence/2026-12-24-010-windows-observation-run-03.md) · [Run 04](../evidence/2026-12-24-011-windows-observation-run-04.md) · [Run 05](../evidence/2026-12-25-001-windows-observation-run-05.md) | Three visibility cases retained, missing or mismatched evidence stays unknown |
 | T04 | Passed | [Run 03](../evidence/2026-12-24-010-windows-observation-run-03.md) · [Run 04](../evidence/2026-12-24-011-windows-observation-run-04.md) · [Run 05](../evidence/2026-12-25-001-windows-observation-run-05.md) | One sample per call, identical output across two runs, read-only inspection passed |
 
-[First fixture pass](../evidence/2026-12-24-008-windows-observation-run-02.md) preceded extra checks of service groups, layout and metadata failure. Retain the branch, worktree, fixtures and all five reports.
+[First fixture pass](../evidence/2026-12-24-008-windows-observation-run-02.md) preceded extra checks of service groups, layout and metadata failure. Keep the fixtures and all five reports in Git.
 
 ## Wave A correction · 2026-12-25
 
@@ -32,4 +32,4 @@ The resolver returns null for absent evidence and signals malformed metadata wit
 - `IsElevated`, `HasDirectEntry`, `IsHelper`, `IsInstallerOrUpdater` and `IsSharedHost` are nullable. The default reader supplies elevation only. An optional read-only `Func<string, ImageEvidence?>` receives a verified row's image path during capture. Supply corroborated facts only, leaving disputed facts null. A different `TargetPath` discards all image hints. No later PID lookup, visibility inference or live shortcut catalog is used.
 - No live desktop, native enumeration or real tray comparison was run. Protected processes can cause partial results. [Standalone checks](../../tests/ReOpen.Windows.Checks/Program.cs) remain outside the solution.
 
-**Next action.** Re-review the correction against the original two-row probe and repeat the standalone and repository checks. The coordinator owns the shared map and the [integration gate](../plans/2026-12-24-002-application-discovery.md).
+**Next action.** Use the merged component in [Plan 002](2026-12-24-002-application-discovery.md). Live tray verification remains pending.
