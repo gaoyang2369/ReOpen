@@ -72,6 +72,23 @@ public static class ApplicationClassifier
         return new ApplicationCandidate(identity, label, path, facts.Role, decision, reason, 1);
     }
 
+    // A device name stays reserved before the first extension, even in a directory.
+    private static bool IsReservedDeviceName(ReadOnlySpan<char> component)
+    {
+        var dot = component.IndexOf('.');
+        var stem = dot < 0 ? component : component[..dot];
+        const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
+
+        if (stem.Length == 3)
+        {
+            return stem.Equals("CON", comparison) || stem.Equals("PRN", comparison) ||
+                   stem.Equals("AUX", comparison) || stem.Equals("NUL", comparison);
+        }
+
+        return stem.Length == 4 && stem[3] is (>= '1' and <= '9') or '¹' or '²' or '³' &&
+               (stem[..3].Equals("COM", comparison) || stem[..3].Equals("LPT", comparison));
+    }
+
     // Parse the same drive-qualified subset on every OS without resolving against
     // the host filesystem, its working directory or its path separator rules.
     private static string? LocalExecutablePath(string? image)
@@ -87,7 +104,7 @@ public static class ApplicationClassifier
         foreach (var part in path[3..].Split('\\'))
         {
             if (part.Length == 0 || part[^1] is '.' or ' ' || part.Any(char.IsControl) ||
-                part.AsSpan().ContainsAny("<>:\"|?*"))
+                part.AsSpan().ContainsAny("<>:\"|?*") || IsReservedDeviceName(part))
             {
                 return null;
             }

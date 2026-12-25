@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-24-005-application-classification.md) · [Batch map](../README.md)
 
-**Status:** Done. Implemented and verified locally. Independent review and integration pending.
+**Status:** Done. Wave A correction verified locally. Independent re-review and integration pending.
 
 - Base: `7e5692a43b16397dbe93aef3e636620716d66015`.
 - Branch: `plan/2026-12-24-005-application-classification`. Worktree: `../ReOpen-005`.
@@ -12,9 +12,17 @@
 | Test | Status | Evidence | Checkpoint |
 | --- | --- | --- | --- |
 | T01 | Passed | [Baseline](../evidence/2026-12-24-006-application-classification-run-01.md) | Expected outcomes first |
-| T02 | Passed | [Run 02](../evidence/2026-12-24-009-application-classification-run-02.md) | Identity and grouping |
-| T03 | Passed | [Run 02](../evidence/2026-12-24-009-application-classification-run-02.md) | Conservative decisions |
-| T04 | Passed | [Run 02](../evidence/2026-12-24-009-application-classification-run-02.md) | Decision regression |
+| T02 | Passed | [Run 03](../evidence/2026-12-25-002-application-classification-run-03.md) | Identity and grouping |
+| T03 | Passed | [Run 03](../evidence/2026-12-25-002-application-classification-run-03.md) | Conservative decisions |
+| T04 | Passed | [Run 03](../evidence/2026-12-25-002-application-classification-run-03.md) | Decision regression |
+
+## Wave A correction · 2026-12-25
+
+At reviewed HEAD `6e0b4ff8b661510d93709109cc201edc559b316d`, all eight synthetic reserved paths were Eligible with an identity and hint. [Run 03](../evidence/2026-12-25-002-application-classification-run-03.md) reproduced the error and verified the correction.
+
+- T02 checks the stem before the first dot in each component without regard to case. All eight paths now return Review / InvalidPath with null Identity and PathHint. All 24 numbered variants passed and all four near-matches remained eligible.
+- T03 preserves the four verified exclusions and their specific reasons even on invalid paths.
+- T04 runs these cases separately. The original smoke, matrix and permutations still pass.
 
 ## Handoff
 
@@ -27,4 +35,4 @@ The local commit containing this update records the verified revision. Keep the 
 - Identity uses invariant uppercase and backslashes for simple drive-qualified executable paths. Unsupported or missing paths and shared hosts have no key and remain separate. A host can retain its display path. Group known keys by role and use the ordinal-first path spelling. Different reasons within one group yield Review with ConflictingEvidence.
 - Verified helpers, services, installers and updaters are excluded first. Otherwise review shared hosts, missing or invalid paths, elevation and missing entry evidence in that order. A direct entry needs explicit non-host and non-elevated signals for eligibility. Unknown risk signals require review. Eligibility grants no launch permission.
 
-**Next action.** The coordinator should review the local commit, rerun the checks and reconcile evidence numbers before integration. No blocker for independent review. Live behavior and Wave B remain unverified.
+**Next action.** The coordinator should re-review the correction commit and repeat the joint regression with the revised heads. Wave B remains on hold.

@@ -80,7 +80,55 @@ internal static class ClassificationChecks
         new Random(42).Shuffle(shuffled);
         Require(actual.SequenceEqual(ApplicationClassifier.Classify(shuffled)), "Shuffled order");
         CheckSignals();
+        CheckDeviceNames();
         Console.WriteLine("PASS Classification ordering, identity, role precedence and independent signals.");
+    }
+
+    private static void CheckDeviceNames()
+    {
+        var invalid = new ApplicationCandidate(null, "Unknown application", null,
+            VerifiedRole.Unknown, Review, InvalidPath, 1);
+
+        void Check(string path, ApplicationCandidate expected)
+        {
+            var input = Direct(30, path) with { Role = expected.Role };
+            var actual = ApplicationClassifier.Classify([input]).Single();
+            Require(actual == expected, $"Device-name check for {path}: expected {expected}, got {actual}");
+        }
+
+        string[] reserved =
+        [
+            @"C:\Synthetic\NUL.exe", @"C:\Synthetic\aux.EXE", @"C:\Synthetic\COM1.exe",
+            @"C:\Synthetic\CON.txt.exe", @"C:\Synthetic\prn.exe",
+            @"C:\AUX\Desk.exe", @"C:\COM1\Desk.exe", @"C:\LPT¹\Desk.exe"
+        ];
+        foreach (var path in reserved)
+        {
+            Check(path, invalid);
+        }
+
+        foreach (var digit in "123456789¹²³")
+        {
+            Check($@"C:\Synthetic\cOm{digit}.data\Desk.exe", invalid);
+            Check($@"C:\Synthetic\LpT{digit}.exe", invalid);
+        }
+
+        foreach (var leaf in new[] { "CONSOLE.exe", "auxiliary.exe", "COM10.exe", "NULL.exe" })
+        {
+            var path = $@"C:\Synthetic\{leaf}";
+            Check(path, new(path.ToUpperInvariant(), leaf, path, VerifiedRole.Unknown, Eligible, DirectEntry, 1));
+        }
+
+        foreach (var (role, reason) in new[]
+        {
+            (VerifiedRole.Helper, VerifiedHelper), (VerifiedRole.Service, VerifiedService),
+            (VerifiedRole.Installer, VerifiedInstaller), (VerifiedRole.Updater, VerifiedUpdater)
+        })
+        {
+            Check(@"C:\AUX\Desk.exe", invalid with { Role = role, Decision = Excluded, Reason = reason });
+        }
+
+        Console.WriteLine("PASS Reserved components, numbered devices, near-matches and verified exclusions.");
     }
 
     private static void CheckSignals()
