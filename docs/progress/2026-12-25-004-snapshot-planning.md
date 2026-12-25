@@ -12,10 +12,9 @@
 
 ## Current handoff · 2026-12-25
 
-[Wave C integrated](2026-12-25-013-wave-c-integration.md). Local and remote main remained at `05dfc08f4bf7ba382df2ec62c5ea6e546ab78863`. [Wave D review](2026-12-25-014-wave-d-review.md) passed [round 1](../evidence/2026-12-25-026-wave-d-recheck-01.md) on `plan/2026-12-25-014-wave-d-review` in `../ReOpen-review-D-014`. Implementation evidence is still on the respective branches.
+Wave D merged in PRs #17, #18 and #19. [010](2026-12-25-010-recovery-comparison.md) and [009](2026-12-25-009-snapshot-recording.md) passed on main at `bd4521c`. The [014 review](2026-12-25-014-wave-d-review.md) closed the retained backup issue in one round. See [015](2026-12-25-015-wave-d-integration.md) and [main regression](../evidence/2026-12-25-027-wave-d-main-regression.md). No startup behavior or real launch has shipped.
 
-- [010 recovery comparison](2026-12-25-010-recovery-comparison.md) at `3695d9e` passed unchanged. Integrate first when authorized.
-- [009 snapshot recording](2026-12-25-009-snapshot-recording.md) at `c295625` passed. The retained backup finding is closed. No further remediation requested.
-- Follow with 014 records. Repeat combined checks against the integrated commit including standalone Entry and Comparison. Keep [011 preview](2026-12-25-011-snapshot-comparison-preview.md) queued until that commit contains 007, 009 and 010 and passes.
+- Start [011](2026-12-25-011-snapshot-comparison-preview.md) and [016](2026-12-25-016-manual-reopen.md) independently from the same coordinator-verified final main. Only 011 edits the shared verifier. Use evidence 028 and 029 respectively if free on this date. Recheck numbering before use.
+- Integrate 011 then 016 after review and authorization. [017](2026-12-25-017-reopen-flow.md) waits for both. Build a user-confirmed manual restore first. Require a controlled two-tool demonstration before claiming success. Keep automatic recovery and sign-in out of this slice.
 
-Review only. No publication, integration or cleanup. Retain the worktrees and local ReOpen-Wave-D-Recheck-01-Kit. Recheck any changed inputs before integration.
+Retain local reproduction assets in ReOpen-Wave-D-20261225. No further development, publication or desktop testing is implied by this handoff.

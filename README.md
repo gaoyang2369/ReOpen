@@ -2,7 +2,7 @@
 
 Resume the Windows tools you had running before a restart, including the small utilities that live in the system tray.
 
-**Status: project scaffold.** The WPF development window is inert. No discovery, startup registration, snapshot writer or restorer is enabled. The next milestone is a read-only application inventory.
+**Status.** On Windows 11, use Applications to refresh the current inventory. In History, save a fresh list or opt into 60-second recording while ReOpen stays open. Restart ReOpen to view earlier lists. Recording starts off each time. The app cannot yet show a live comparison, reopen tools or start at sign-in.
 
 ## Local verification
 

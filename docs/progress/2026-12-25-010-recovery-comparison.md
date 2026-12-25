@@ -2,7 +2,7 @@
 
 [Plan](../plans/2026-12-25-010-recovery-comparison.md) · [Shared agreement](../plans/2026-12-25-004-snapshot-planning.md) · [Map](../README.md)
 
-**Status:** Done. [Run 01](../evidence/2026-12-25-022-recovery-comparison-run-01.md) passed locally. Independent review and integration are pending.
+**Status:** Done. [Run 01](../evidence/2026-12-25-022-recovery-comparison-run-01.md) passed locally. Merged in PR #17. See [main regression](../evidence/2026-12-25-027-wave-d-main-regression.md).
 
 - Branch `plan/2026-12-25-010-recovery-comparison` in `../ReOpen-010-recovery-comparison`. Own Core Recovery, Comparison checks, this handoff and run evidence only.
 - Clean base `05dfc08f4bf7ba382df2ec62c5ea6e546ab78863` matched main, origin/main and the remote head. Reviewed [005](2026-12-25-005-snapshot-model.md) head `9612d331f358767cc1922bf2d8cb310fd6952dd4` is an ancestor. See [Wave C](../evidence/2026-12-25-020-wave-c-main-regression.md).
@@ -24,6 +24,6 @@
 - `Target` gives a stable `TargetReason`. `Excluded` wins even for present or otherwise confirmed targets. Map `Missing` to unavailable. Review `Unverified`, `Stale`, `MetadataChanged`, `Conflicting`, `SharedHost`, `Elevated`, `IdentityMismatch` and `SimulationNotAllowed`. Equal normalized assessments coalesce. Differences for one identity yield Conflicting. Count presence separately from these reasons.
 - Only `Absent` plus `ConfirmedForSimulation` yields `WouldReopen`. Confirmation requires Current, matching independent identity, explicit non-host and non-elevated facts and fresh synthetic opt-in. For a simulated recheck compare again before each original proposal and require that same identity to still qualify. The [test receiver](../../tests/ReOpen.Comparison.Checks/Program.cs) has no production counterpart.
 
-**Limits.** No live detection, launch, time-based freshness verification, retry tracking or startup changes. A coherent forged history cannot establish trust. Input attestations and new evidence at recheck remain the caller's responsibility. The UI and joint 009 path are untested.
+**Limits.** No live detection, launch, time-based freshness verification, retry tracking or startup changes. A coherent forged history cannot establish trust. Input attestations and new evidence at recheck remain the caller's responsibility. The 009 joint probe passed. The comparison UI remains pending.
 
-**Next action.** Retain this worktree for coordinator review. Repeat the standalone checks with 009 on the reviewed combined revision before releasing 011.
+**Next action.** Compose the preview in 011. Keep simulation separate from manual authorization.
